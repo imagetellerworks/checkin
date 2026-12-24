@@ -40,6 +40,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
 .rb-t span{font-size:13.5px;color:var(--sub)}
 .rb-b{display:flex;gap:8px;flex-wrap:wrap}
 .rb-demo{margin-left:auto;font-size:13.5px;color:var(--ac2)}
+.rb-live{flex-basis:100%;margin:0;font-size:13.5px;color:var(--ok)}
+.rb-stale{flex-basis:100%;margin:0;font-size:14px;font-weight:600;color:var(--warn);border:1px solid currentColor;border-radius:9px;padding:8px 12px}
 .modes{background:var(--panel);border-bottom:1px solid var(--line)}
 .modes .in{max-width:1440px;margin:0 auto;padding:14px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
 .mode{display:block;text-decoration:none;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
@@ -56,6 +58,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
     <a class="btn pri" id="rbWide" target="_blank" rel="noopener">③ 프로젝션 열기</a>
     <a class="btn" href="#s-run" id="rbMore">스태프 휴대폰 QR · 리허설 순서</a>
   </div>
+  <p class="rb-live" id="rbLive" hidden></p>
+  <p class="rb-stale" id="rbStale" hidden>새 행사로 바꿔서 이미 열어 둔 데스크·프로젝션과 연결이 끊겼어요. 위 버튼(스태프 휴대폰은 QR)으로 다시 열어 주세요.</p>
   <a class="rb-demo" id="mDemo" href="#demo">처음이라면 예시 행사로 먼저 체험하기 →</a>
 </div></div>
 <div id="demoBar" hidden style="background:#bef83c;color:#0f1417">
@@ -125,13 +129,6 @@ button.danger{color:var(--warn);border-color:currentColor}
   <div class="two">
     <div class="f"><label for="f-subtitle">부제 · 주최 <small>(선택)</small></label><input id="f-subtitle" data-k="subtitle"></div>
     <div class="f"><label for="f-venue">장소</label><input id="f-venue" data-k="venue"></div>
-  </div>
-  <div class="f"><label for="f-mode">연결 방식</label>
-    <select id="f-mode" data-k="mode">
-      <option value="online">실제 행사 — 관객 휴대폰에서 극장 화면으로</option>
-      <option value="local">리허설 — 이 컴퓨터 같은 브라우저 탭끼리만</option>
-    </select>
-    <small>리허설로 두면 인터넷 신호를 쓰지 않습니다. 본 행사 전에 꼭 "실제 행사"로 바꾸고 링크를 다시 받으세요.</small>
   </div>
   <p class="tag" id="chanInfo"></p>
 </section>
@@ -210,7 +207,6 @@ ol.check li{margin-bottom:4px}
   <h2>실행</h2>
   <p class="d">설정이 끝나면 아래 링크로 각 기기를 엽니다. 설정을 바꾸면 링크도 바뀌니, 바꾼 뒤에는 다시 열어 주세요.</p>
   <div id="hostWarn" class="warnbox" hidden>지금 이 화면이 컴퓨터 파일로 열려 있어요. 관객 휴대폰이 입장권을 열려면 이 폴더를 인터넷 주소(예: GitHub Pages)에 올린 뒤, 그 주소에서 대시보드를 다시 열어야 합니다.</div>
-  <div id="modeWarn" class="warnbox" hidden>지금은 리허설 모드입니다. 같은 컴퓨터 같은 브라우저의 탭끼리만 신호가 갑니다.</div>
   <div class="runs">
     <div class="run">
       <h3>① 티켓 데스크 — 스태프 휴대폰</h3>
@@ -276,7 +272,7 @@ ol.check li{margin-bottom:4px}
     <div class="step"><h3><span class="num">2</span>관객 입장권 <small>관객 휴대폰</small></h3><div class="phone"><iframe id="pvTicket" title="관객 입장권 미리보기"></iframe></div></div>
   </div>
   <div class="down" aria-hidden="true">↓</div>
-  <div class="step"><h3><span class="num">3</span>프로젝션 화면 <small>프로젝터</small></h3><div class="screen" id="wideBox"><iframe id="pvWide" title="프로젝션 화면 미리보기"></iframe></div></div>
+  <div class="step"><h3><span class="num">3</span>프로젝션 화면 <small>프로젝터 · 미리보기는 타이틀과 환영 문장을 번갈아 보여 줍니다</small></h3><div class="screen" id="wideBox"><iframe id="pvWide" title="프로젝션 화면 미리보기"></iframe></div></div>
   <div class="pvname"><button id="pvReload">미리보기 처음부터</button><span class="tag">명단이 비어 있으면 입장권은 이름 입력 화면부터 보입니다.</span></div>
 </aside>
 </main>
@@ -317,6 +313,7 @@ function upgrade(c){
     delete s.time;
   });
   c.roster = {};
+  if(!DEMO) c.mode = "online";
   return c;
 }
 function load(){
@@ -491,12 +488,11 @@ async function build(){
   if(DEMO){ $("dWide").href = links.wide; $("dDesk").href = links.desk; }
   $("rbDesk").href = $("nDesk").href = links.desk; $("rbWide").href = $("nWide").href = links.wide;
   const total = cfg.sessions.reduce((a, x) => a + x.names.length, 0);
-  $("rbState").textContent = (cfg.title || "제목 없음") + " · 회차 " + cfg.sessions.length + "개 · 명단 " + total + "명 · " +
-    (cfg.mode === "local" ? "리허설 모드: 이 컴퓨터 브라우저 안에서만 연결" : "실제 행사 모드: 스태프 휴대폰·관객 휴대폰·프로젝터 연결");
+  $("rbState").textContent = (cfg.title || "제목 없음") + " · 회차 " + cfg.sessions.length + "개 · 명단 " + total + "명";
+  staleCheck(); schedulePush();
   $("deskQr").innerHTML = EW.qrSvg(links.desk);
   $("deskLen").textContent = links.desk.length > 1100 ? "QR이 촘촘해요. 잘 안 찍히면 링크를 메신저로 보내세요." : "";
   $("hostWarn").hidden = location.protocol !== "file:";
-  $("modeWarn").hidden = cfg.mode !== "local";
   $("chanInfo").textContent = "행사 코드 " + cfg.id + " · 신호 채널 비밀값 " + cfg.channelSecret.slice(0, 4) + "…";
   $("resetInfo").textContent = "현재 기록 번호 " + cfg.resetCode;
 }
@@ -518,7 +514,7 @@ async function previews(force){
   if(s.names && s.names[0]) tPart.name = s.names[0];
   setSrc("pvTicket", "ticket.html?preview#" + first + "~" + await EW.encode(tPart), force);
   const wPart = EW.diff(EW.DEFAULTS, pick(cfg, ["title","subtitle","venue","wide","idle","timing","colors"])) || {};
-  Object.assign(wPart, pvBase);
+  Object.assign(wPart, pvBase, { sampleName: (s.names && s.names[0]) || "홍길동" });
   setSrc("pvWide", "welcome.html?preview#~" + await EW.encode(wPart), force);
   $("wideBox").style.aspectRatio = cfg.wide.width + "/" + cfg.wide.height;
 }
@@ -531,6 +527,32 @@ addEventListener("message", e => {
 const ro = new ResizeObserver(es => es.forEach(en => { const f = en.target.querySelector("iframe"); f.style.transform = `scale(${en.contentRect.width / 375})`; }));
 document.querySelectorAll(".phone").forEach(p => ro.observe(p));
 $("pvReload").onclick = () => previews(true);
+// 열어 둔 데스크·프로젝션에 바뀐 설정을 자동으로 보냄 (같은 행사 코드일 때)
+const OPENED = KEY + "-opened";
+let opened = {}, sent = {}; try { opened = JSON.parse(localStorage.getItem(OPENED) || "{}"); } catch(e) {}
+function markOpened(kind){ opened.desk = opened.wide = cfg.id; sent[kind] = links[kind]; try { localStorage.setItem(OPENED, JSON.stringify(opened)); } catch(e) {} staleCheck(); }
+function staleCheck(){ $("rbStale").hidden = !["desk", "wide"].some(k => opened[k] && opened[k] !== cfg.id); }
+let pushT = 0, booted = false;
+function schedulePush(){
+  if(!booted){ booted = true; sent.desk = links.desk; sent.wide = links.wide; return; }
+  clearTimeout(pushT); pushT = setTimeout(pushLive, 2500);
+}
+// 스태프 휴대폰이 찍는 데스크 QR이 화면에 보이면 '열었다'고 봄
+new IntersectionObserver(es => { if(es.some(e => e.isIntersecting)) markOpened("desk"); }).observe($("deskQr"));
+async function pushLive(){
+  const kinds = ["desk", "wide"].filter(k => opened[k] === cfg.id && sent[k] !== links[k]);
+  if(!kinds.length) return;
+  EW.use(cfg);
+  let ok = true;
+  for(const k of kinds){ const code = links[k].split("#~")[1]; if(await EW.pushConfig(k, code)) sent[k] = links[k]; else ok = false; }
+  const t = new Date().toTimeString().slice(0, 5);
+  $("rbLive").hidden = false;
+  $("rbLive").style.color = ok ? "" : "var(--warn)";
+  $("rbLive").textContent = ok ? `${t} 열어 둔 ${kinds.map(k => k === "desk" ? "티켓 데스크" : "프로젝션").join("·")}에 바뀐 설정을 보냈어요.`
+    : `${t} 설정을 보내지 못했어요. 인터넷 연결을 확인하거나, 위 버튼으로 다시 열어 주세요.`;
+}
+[["rbDesk","desk"],["nDesk","desk"],["openDesk","desk"],["dDesk","desk"],["rbWide","wide"],["nWide","wide"],["openWide","wide"],["dWide","wide"]].forEach(([id, k]) => $(id).addEventListener("click", () => markOpened(k)));
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener("click", () => markOpened(b.dataset.copy)));
 function changed(){ save(); clearTimeout(timer); timer = setTimeout(async () => { await build(); previews(); }, 600); }
 
 

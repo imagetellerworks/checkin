@@ -188,12 +188,18 @@ $("rClear").onclick = () => { EW.codes(E.sessions[si]).forEach(c => { delete nam
 
 $("q").oninput = renderList;
 
-(async () => {
-  E = await EW.load("desk");
-  if(!EW.configured){ $("none").hidden = false; return; }
+function applyCfg(){
   ticketBase = E.ticketUrl || new URL("ticket.html", location.href).href.split("#")[0];
   EW.epoch(["used"]);
   try { used = JSON.parse(EW.get("used") || "{}"); } catch(e) { used = {}; }
+  $("title").textContent = E.title + " 티켓 데스크";
+  $("sub").textContent = (E.venue || "") + (E.mode === "local" ? " · 예시 체험(같은 브라우저 안에서만)" : "");
+  if(si >= E.sessions.length) si = 0;
+  renderTabs(); renderList();
+}
+(async () => {
+  E = await EW.load("desk");
+  if(!EW.configured){ $("none").hidden = false; return; }
   let local = null; try { local = JSON.parse(EW.get("roster") || "null"); } catch(e) {}
   const linked = EW.fromLink && E.roster && Object.keys(E.roster).length;
   names = linked ? Object.assign({}, E.roster) : (local || {});
@@ -203,10 +209,16 @@ $("q").oninput = renderList;
     const cfg = JSON.parse(EW.store.get("ew-cfg:desk")); delete cfg.roster;
     EW.store.set("ew-cfg:desk", JSON.stringify(cfg)); history.replaceState(null, "", location.pathname + location.search);
   }
-  $("title").textContent = E.title + " 티켓 데스크";
-  $("sub").textContent = (E.venue || "") + (E.mode === "local" ? " · 리허설 모드(같은 브라우저 안에서만)" : "");
   $("app").hidden = false;
-  renderTabs(); renderList();
+  applyCfg();
+  if(!EW.preview) EW.onConfig("desk", async (cfg, part) => {
+    E = cfg;
+    if(part.roster){ names = Object.assign({}, part.roster); saveNames(); }
+    const c2 = JSON.parse(EW.store.get("ew-cfg:desk")); delete c2.roster; EW.store.set("ew-cfg:desk", JSON.stringify(c2));
+    applyCfg();
+    if(!$("show").hidden && current) show(current);
+    $("count").textContent = "새 설정이 들어왔어요 " + new Date().toTimeString().slice(0, 5) + " · " + $("count").textContent;
+  });
 })();
 }
 </script>

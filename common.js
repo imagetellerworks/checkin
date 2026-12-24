@@ -22,7 +22,7 @@
       askName: "입장권을 만들기 위해\n이름을 알려주세요."
     },
     wide: { width: 3840, height: 1080, text: "환영합니다, {name} 님,\n오늘 함께해 주셔서 고맙습니다!", fontSize: 150 },
-    idle: { page: "", titleSeconds: 40, replay: true, replaySeconds: 8, verses: ["오늘 이 자리에\n와 주셔서 고맙습니다."] },
+    idle: { page: "", titleSeconds: 15, replay: true, replaySeconds: 8, verses: ["오늘 이 자리에\n와 주셔서 고맙습니다."] },
     timing: { entryDelay: 5, wideHold: 16.5 },
     colors: {
       brand: "#2c00ff",
@@ -102,7 +102,7 @@
     _chan() {
       const E = W.E;
       const base = "https://ntfy.sh/" + E.id + "-" + E.channelSecret + "-";
-      W.url = { gate: base + "gate", reset: base + "reset" };
+      W.url = { gate: base + "gate", reset: base + "reset", config: base + "config" };
       W.online = E.mode !== "local" && !W.preview;
       if (!W.bc && "BroadcastChannel" in self) W.bc = new BroadcastChannel("ew-local");
     },
@@ -152,11 +152,38 @@
       } catch (e) { return []; }
     },
 
+    // 대시보드가 보낸 새 설정을 받아 그 자리에서 적용 (긴 설정은 여러 조각으로 옴)
+    onConfig(role, apply) {
+      const parts = {};
+      W.listen("config", async m => {
+        let d; try { d = JSON.parse(m); } catch (e) { return; }
+        if (!d || d.role !== role) return;
+        const box = parts[d.v] || (parts[d.v] = []);
+        box[d.i] = d.c;
+        if (box.filter(x => x != null).length < d.n) return;
+        const code = box.join(""); delete parts[d.v];
+        if (code === W._lastCode) return;
+        const part = await decode(code); if (!part) return;
+        W._lastCode = code;
+        store.set("ew-cfg:" + role, JSON.stringify(part));
+        W.E = merge(DEFAULTS, part); W.configured = true; W.fromLink = true;
+        apply(W.E, part);
+      });
+    },
+    // 대시보드 쪽: 설정 조각을 보냄
+    async pushConfig(role, code) {
+      const size = 3000, n = Math.ceil(code.length / size), v = Date.now().toString(36) + role;
+      let ok = true;
+      for (let i = 0; i < n; i++) ok = (await W.send("config", { role, v, i, n, c: code.slice(i * size, (i + 1) * size) })) && ok;
+      return ok;
+    },
+
     sleep: ms => new Promise(r => setTimeout(r, ms)),
     fit(stage, w, h) {
       stage.style.width = w + "px"; stage.style.height = h + "px";
-      const f = () => { const s = Math.min(innerWidth / w, innerHeight / h); stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
-      addEventListener("resize", f); f();
+      W._fitF = () => { const s = Math.min(innerWidth / w, innerHeight / h); stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
+      if (!W._fitOn) { W._fitOn = true; addEventListener("resize", () => W._fitF()); }
+      W._fitF();
     },
     async type(el, parts, speed, alive) {
       el.innerHTML = "";

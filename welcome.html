@@ -91,6 +91,20 @@ async function idleCycle(){
     }
   }
 }
+// 대시보드 미리보기: 타이틀 → 예시 이름으로 환영 문장 → 반복
+async function previewLoop(){
+  const run = ++cycleRun, alive = () => run === cycleRun && !busy;
+  const wait = async ms => { for(let t = 0; t < ms && alive(); t += 250) await EW.sleep(250); return alive(); };
+  let k = 0;
+  while(alive()){
+    text.classList.add("out"); showIdle(true); setTheme(0);
+    if(!await wait(3000)) return;
+    showIdle(false); setTheme(k++); text.classList.remove("out");
+    if(!await EW.type(text, EW.parts(E.wide.text, E.sampleName || "홍길동"), SPEED, alive)) return;
+    if(!await wait(4000)) return;
+    text.classList.add("out"); if(!await wait(900)) return;
+  }
+}
 function stopIdle(){ cycleRun++; verse.classList.add("out"); showIdle(false); }
 
 async function play(name, no){
@@ -104,7 +118,7 @@ async function play(name, no){
 async function pump(){
   if(busy) return; busy = true;
   while(queue.length){ const [n, no] = queue.shift(); await play(n, no); }
-  busy = false; setTheme(0); count = 0; verse.classList.remove("out"); idleCycle();
+  busy = false; setTheme(0); count = 0; verse.classList.remove("out"); EW.preview ? previewLoop() : idleCycle();
 }
 function arrive(data){
   let d; try { d = JSON.parse(data); } catch(e){ return; }
@@ -114,8 +128,7 @@ function arrive(data){
   setTimeout(() => { queue.push([String(d.name).slice(0, 20), String(d.no || "")]); pump(); }, delay);
 }
 
-(async () => {
-  E = await EW.load("wide");
+function apply(){
   EW.fit(stage, E.wide.width, E.wide.height);
   text.style.fontSize = E.wide.fontSize + "px";
   const base = Math.round(E.wide.height / 1080 * 100);
@@ -125,16 +138,24 @@ function arrive(data){
   stage.style.setProperty("--ibg", E.colors.idleBg); stage.style.setProperty("--itx", E.colors.idleText);
   $("cTitle").textContent = E.title;
   $("cSub").textContent = [E.subtitle, E.venue].filter(Boolean).join(" · ");
-  if(E.idle.page){ frame.hidden = false; card.hidden = true; }
+  frame.hidden = !E.idle.page; card.hidden = !!E.idle.page;
   document.title = E.title + " 프로젝션 화면";
+}
+(async () => {
+  E = await EW.load("wide");
+  apply();
   setTheme(0);
   try { entered = JSON.parse(EW.get("entered-names") || "[]"); } catch(e) {}
   if(!EW.configured) status.textContent = "● 설정 없음 — 대시보드에서 열어 주세요";
   EW.listen("gate", arrive, st => {
-    status.textContent = st === "on" ? "● 연결됨" : st === "local" ? "● 리허설 모드 · 같은 브라우저 탭과 연결" : "● 재연결 중";
+    status.textContent = st === "on" ? "● 연결됨" : st === "local" ? "● 예시 체험 · 같은 브라우저 탭과 연결" : "● 재연결 중";
     status.style.color = st === "retry" ? "#7a3a3a" : "#3a5a2a";
   });
-  if(EW.preview){ $("start").hidden = true; status.hidden = true; entered = []; EW.del("entered-names"); idleCycle(); }
+  if(!EW.preview) EW.onConfig("wide", cfg => {
+    E = cfg; apply(); if(!busy) setTheme(0);
+    status.textContent = "● 새 설정 적용됨 " + new Date().toTimeString().slice(0, 5);
+  });
+  if(EW.preview){ $("start").hidden = true; status.hidden = true; entered = []; EW.del("entered-names"); previewLoop(); }
 })();
 
 $("start").onclick = function(){
