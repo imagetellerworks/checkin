@@ -51,6 +51,31 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
 .mode[aria-current=true] b::after{content:" · 지금 여기";font-size:12px;font-weight:600;color:var(--ac2)}
 .mode:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
 </style>
+<style>
+.gate{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.gbox{width:100%;max-width:560px;display:grid;gap:12px}
+.gbox h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.1}
+.gbox>p{margin:0 0 6px;color:var(--sub)}
+.gbtn{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;padding:18px 20px;border-radius:14px;border:2px solid var(--line);background:var(--panel)}
+.gbtn b{font-size:18px}
+.gbtn span{font-size:14px;color:var(--sub)}
+.gbtn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.gbtn.pri span{color:#e4e0ff}
+.gbtn:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+.gnote{font-size:13.5px;color:var(--sub);margin:4px 0 0}
+.savest{display:flex;gap:8px;align-items:center;font-size:13.5px;flex-wrap:wrap}
+.savest.warn{color:var(--warn);font-weight:600}
+.savest.ok{color:var(--ok)}
+</style>
+<div class="gate" id="gate" hidden><div class="gbox">
+  <h1>관객 입장 시스템</h1>
+  <p>티켓 데스크 → 관객 입장권 → 프로젝션. 작업한 내용은 내 컴퓨터의 설정 파일 하나에 저장됩니다. 먼저 파일을 정하고 시작하세요.</p>
+  <button class="gbtn pri" id="gNew"><b>새 행사 만들기</b><span>저장할 파일 위치를 먼저 정하고 시작해요</span></button>
+  <button class="gbtn" id="gOpen"><b>저장한 설정 파일 열기</b><span>전에 만든 행사의 .json 파일을 엽니다</span></button>
+  <button class="gbtn" id="gRecent" hidden><b>최근 파일 이어서 하기</b><span></span></button>
+  <button class="gbtn" id="gLocal" hidden><b>이 브라우저에 남은 작업 이어서 하기</b><span></span></button>
+  <p class="gnote" id="gNote"></p>
+</div></div>
 <div class="runbar" id="runBar"><div class="in">
   <div class="rb-t"><b>내 행사 실행</b><span id="rbState"></span></div>
   <div class="rb-b">
@@ -60,7 +85,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
   </div>
   <p class="rb-live" id="rbLive" hidden></p>
   <p class="rb-stale" id="rbStale" hidden>새 행사로 바꿔서 이미 열어 둔 데스크·프로젝션과 연결이 끊겼어요. 위 버튼(스태프 휴대폰은 QR)으로 다시 열어 주세요.</p>
-  <a class="rb-demo" id="mDemo" href="#demo">처음이라면 예시 행사로 먼저 체험하기 →</a>
+  <div class="savest" id="saveSt" style="margin-left:auto"></div>
 </div></div>
 <div id="demoBar" hidden style="background:#bef83c;color:#0f1417">
   <div style="max-width:1440px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center">
@@ -239,10 +264,10 @@ ol.check li{margin-bottom:4px}
 
 <section class="card" id="s-file">
   <h2>설정 파일</h2>
-  <p class="d">설정을 파일로 저장해 두면 다른 컴퓨터나 다음 담당자가 그대로 불러올 수 있습니다.</p>
-  <p class="note">설정 파일에는 회차별 명단까지 모두 들어갑니다. 관객 이름이 담긴 파일이니 행사가 끝나면 지우거나 안전한 곳에 두세요.</p>
-  <div class="row"><button id="exportBtn">설정 파일 저장</button><label class="btn" for="importIn">설정 파일 불러오기</label><input id="importIn" type="file" accept=".json,application/json" hidden>
-    <button class="danger" id="newBtn">새 행사로 처음부터</button></div>
+  <p class="d">이 행사의 모든 설정(회차별 명단 포함)은 내 컴퓨터의 설정 파일 하나에 저장됩니다. 다른 컴퓨터나 다음 담당자는 이 파일을 열면 그대로 이어서 할 수 있어요.</p>
+  <p class="note">관객 이름이 담긴 파일이니 행사가 끝나면 지우거나 안전한 곳에 두세요.</p>
+  <div class="row"><button class="pri" id="saveBtn">지금 파일에 저장</button><button id="saveAsBtn">다른 이름으로 저장</button><button id="openBtn">다른 설정 파일 열기</button><input id="importIn" type="file" accept=".json,application/json" hidden>
+    <button id="newBtn">새 행사 만들기</button></div>
   <p class="tag" id="fileMsg" style="margin-top:10px"></p>
 </section>
 </div>
@@ -553,7 +578,7 @@ async function pushLive(){
 }
 [["rbDesk","desk"],["nDesk","desk"],["openDesk","desk"],["dDesk","desk"],["rbWide","wide"],["nWide","wide"],["openWide","wide"],["dWide","wide"]].forEach(([id, k]) => $(id).addEventListener("click", () => markOpened(k)));
 document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener("click", () => markOpened(b.dataset.copy)));
-function changed(){ save(); clearTimeout(timer); timer = setTimeout(async () => { await build(); previews(); }, 600); }
+function changed(){ save(); if(!DEMO) fileDirty(); clearTimeout(timer); timer = setTimeout(async () => { await build(); previews(); }, 600); }
 
 
 document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
@@ -567,26 +592,109 @@ $("resetBtn").onclick = () => {
   changed(); $("resetInfo").textContent = "초기화했어요. 세 링크를 다시 열어 주세요.";
 };
 
-// ---- 설정 파일
-$("exportBtn").onclick = () => {
-  const out = EW.clone(cfg);
+// ---- 설정 파일: 내 컴퓨터의 파일 하나에 저장
+// 크롬·엣지: 처음 정한 파일에 바꿀 때마다 자동 덮어쓰기. 그 밖의 브라우저: '파일로 저장'을 눌러 내려받기.
+const FS = "showSaveFilePicker" in window;
+let fileHandle = null, dirty = false, lastSaved = 0, saveErr = false, writeT = 0;
+const JTYPE = [{ description: "입장 설정 파일", accept: { "application/json": [".json"] } }];
+const suggested = () => (cfg.title && cfg.title !== "행사 이름" ? cfg.title : "새행사").replace(/[\\/:*?"<>|\s]+/g, "_") + "_입장설정.json";
+function idb(mode, fn){
+  return new Promise((ok, no) => {
+    const r = indexedDB.open("ew-files", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("h");
+    r.onsuccess = () => { try { const tx = r.result.transaction("h", mode), q = fn(tx.objectStore("h")); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => no(tx.error); } catch(e){ no(e); } };
+    r.onerror = () => no(r.error);
+  });
+}
+const rememberHandle = h => idb("readwrite", st => st.put(h, "last")).catch(() => {});
+const recentHandle = () => idb("readonly", st => st.get("last")).catch(() => null);
+async function writeFile(){
+  if(!fileHandle) return false;
+  try { const w = await fileHandle.createWritable(); await w.write(JSON.stringify(cfg, null, 2)); await w.close(); dirty = false; saveErr = false; lastSaved = Date.now(); }
+  catch(e){ saveErr = true; }
+  saveState(); return !saveErr;
+}
+function downloadFile(){
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
-  a.download = (cfg.title || "행사").replace(/[\\/:*?"<>|\s]+/g, "_") + "_입장설정.json";
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  $("fileMsg").textContent = "저장했어요. 명단까지 들어 있어요.";
-};
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" }));
+  a.download = suggested(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  dirty = false; lastSaved = Date.now(); saveState();
+}
+async function pickSave(){
+  try { fileHandle = await showSaveFilePicker({ suggestedName: suggested(), types: JTYPE }); rememberHandle(fileHandle); return true; }
+  catch(e){ return false; }
+}
+async function saveNow(asNew){
+  if(!FS){ downloadFile(); return; }
+  if((asNew || !fileHandle) && !await pickSave()) return;
+  await writeFile();
+}
+const hm = t => new Date(t).toTimeString().slice(0, 5);
+function saveState(){
+  const el = $("saveSt"); if(!el) return;
+  el.className = "savest"; el.innerHTML = "";
+  const msg = document.createElement("span"); el.appendChild(msg);
+  if(fileHandle && !saveErr){ el.classList.add("ok"); msg.textContent = `${fileHandle.name}에 자동 저장 중` + (lastSaved ? ` · 마지막 저장 ${hm(lastSaved)}` : ""); return; }
+  if(saveErr) msg.textContent = "파일에 저장하지 못했어요. ";
+  else if(dirty) msg.textContent = "파일에 저장 안 된 변경이 있어요. ";
+  else if(lastSaved) { el.classList.add("ok"); msg.textContent = `파일로 저장함 ${hm(lastSaved)}`; return; }
+  else msg.textContent = "아직 파일로 저장하지 않았어요. ";
+  el.classList.add("warn");
+  const b = document.createElement("button"); b.className = "pri"; b.textContent = "파일로 저장"; b.onclick = () => saveNow(); el.appendChild(b);
+}
+function fileDirty(){ dirty = true; if(fileHandle){ clearTimeout(writeT); writeT = setTimeout(writeFile, 800); } saveState(); }
+addEventListener("beforeunload", e => { if(!DEMO && dirty && !fileHandle){ e.preventDefault(); e.returnValue = ""; } });
+
+function readCfg(text){ const c = upgrade(EW.merge(EW.DEFAULTS, JSON.parse(text))); if(!c.channelSecret) c.channelSecret = EW.rand(16); return c; }
+function enter(msg){
+  $("gate").hidden = true; save(); bindAll(); build().then(() => previews(true));
+  dirty = !fileHandle && !lastSaved; saveState();
+  if(msg) $("fileMsg").textContent = msg;
+}
+async function openFile(){
+  if(FS){
+    try {
+      const [h] = await showOpenFilePicker({ types: JTYPE });
+      cfg = readCfg(await (await h.getFile()).text());
+      fileHandle = h; rememberHandle(h); lastSaved = Date.now();
+      enter(h.name + " 을 열었어요. 이제 이 파일에 자동 저장됩니다.");
+    } catch(e){ if(e && e.name !== "AbortError") $("gNote").textContent = "이 파일은 읽을 수 없어요. 이 페이지에서 저장한 .json 파일인지 확인해 주세요."; }
+  } else $("importIn").click();
+}
 $("importIn").onchange = async e => {
-  const f = e.target.files[0]; if(!f) return;
-  try { cfg = upgrade(EW.merge(EW.DEFAULTS, JSON.parse(await f.text()))); if(!cfg.channelSecret) cfg.channelSecret = EW.rand(16); bindAll(); changed(); $("fileMsg").textContent = f.name + " 을 불러왔어요."; }
-  catch(err) { $("fileMsg").textContent = "이 파일은 읽을 수 없어요. 대시보드에서 저장한 .json 파일인지 확인해 주세요."; }
-  e.target.value = "";
+  const f = e.target.files[0]; e.target.value = ""; if(!f) return;
+  try { cfg = readCfg(await f.text()); fileHandle = null; lastSaved = Date.now(); enter(f.name + " 을 열었어요. 바꾼 뒤에는 '파일로 저장'을 눌러 주세요."); dirty = false; saveState(); }
+  catch(err){ $("gNote").textContent = $("fileMsg").textContent = "이 파일은 읽을 수 없어요. 이 페이지에서 저장한 .json 파일인지 확인해 주세요."; }
 };
-let armed = 0;
-$("newBtn").onclick = () => {
-  if(Date.now() - armed > 4000){ armed = Date.now(); $("newBtn").textContent = "한 번 더 누르면 모두 지워집니다"; setTimeout(() => $("newBtn").textContent = "새 행사로 처음부터", 4000); return; }
-  cfg = fresh(); bindAll(); changed(); $("newBtn").textContent = "새 행사로 처음부터"; $("fileMsg").textContent = "새 행사 코드와 신호 채널을 만들었어요.";
-};
+async function newEvent(){
+  const prev = cfg; cfg = fresh();
+  if(FS){ fileHandle = null; if(!await pickSave()){ cfg = prev; return; } lastSaved = 0; await writeFile(); }
+  else { fileHandle = null; lastSaved = 0; }
+  enter(FS ? fileHandle.name + " 을 만들었어요. 바꿀 때마다 이 파일에 자동 저장됩니다." : "새 행사를 만들었어요. 바꾼 뒤에는 '파일로 저장'을 눌러 파일을 내려받으세요.");
+}
+async function showGate(){
+  $("gate").hidden = false;
+  $("gNote").textContent = FS ? "크롬·엣지에서는 정한 파일에 자동으로 저장됩니다." : "이 브라우저는 파일 자동 저장을 지원하지 않아요. 작업 중 '파일로 저장'을 눌러 주세요(크롬·엣지에서는 자동 저장).";
+  const h = FS ? await recentHandle() : null;
+  $("gRecent").hidden = !h; if(h) $("gRecent").querySelector("span").textContent = h.name;
+  let local = null; try { local = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e) {}
+  $("gLocal").hidden = !local; if(local) $("gLocal").querySelector("span").textContent = (local.title || "제목 없음") + " — 파일 없이 브라우저에만 남아 있던 작업";
+  $("gRecent").onclick = async () => {
+    try {
+      if((await h.queryPermission({ mode: "readwrite" })) !== "granted" && (await h.requestPermission({ mode: "readwrite" })) !== "granted") return;
+      cfg = readCfg(await (await h.getFile()).text()); fileHandle = h; lastSaved = Date.now();
+      enter(h.name + " 을 이어서 엽니다. 이 파일에 자동 저장됩니다.");
+    } catch(e){ $("gNote").textContent = "그 파일을 열 수 없어요. 옮겨졌거나 지워졌다면 '저장한 설정 파일 열기'로 찾아 주세요."; }
+  };
+  $("gLocal").onclick = () => { cfg = load(); fileHandle = null; lastSaved = 0; enter("브라우저에 남아 있던 작업을 열었어요. '파일로 저장'으로 파일을 만들어 두세요."); };
+}
+$("gNew").onclick = newEvent;
+$("gOpen").onclick = openFile;
+$("saveBtn").onclick = () => saveNow();
+$("saveAsBtn").onclick = () => saveNow(true);
+$("openBtn").onclick = openFile;
+$("newBtn").onclick = showGate;
+if(!FS) $("saveAsBtn").hidden = true;
 
 if(DEMO){
   $("demoBar").hidden = false; document.title = "시연 · " + document.title;
@@ -596,11 +704,11 @@ if(DEMO){
 }
 $("runBar").hidden = DEMO;
 if(!DEMO) $("pvLead").innerHTML = "<b>내 행사 데이터로 미리 눌러 보기</b> — 데스크에서 관객 누르기 → 입장권에서 입장하기 → 프로젝션에 이름. 왼쪽에서 바꾸면 바로 반영됩니다.";
-$("mDemo").onclick = e => { e.preventDefault(); if(!DEMO){ location.hash = "demo"; location.reload(); } };
 $("mSetup").onclick = e => { e.preventDefault(); location.href = location.pathname; };
 $("rbMore").onclick = e => { e.preventDefault(); $("s-run").scrollIntoView({ behavior: "smooth" }); };
-cfg = load(); save(); EW.use(cfg); bindAll();
+cfg = load(); EW.use(cfg); bindAll();
 build().then(previews);
+if(!DEMO) showGate();
 }
 </script>
 </body>
