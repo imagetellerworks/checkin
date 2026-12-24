@@ -40,12 +40,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
 .mode:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
 </style>
 <div class="modes"><div class="in">
-  <a class="mode" id="mDemo" href="#demo"><b>시연 — 먼저 눌러 보기</b><span>예시 행사와 가상의 명단이 미리 들어 있어요. 오른쪽 세 화면에서 데스크 → 입장권 → 프로젝션 흐름을 연습합니다. 이 브라우저 안에서만 움직이고, 여기서 바꾼 내용은 실제 행사에 쓰이지 않아요.</span></a>
-  <a class="mode" id="mSetup" href="./"><b>세팅 — 내 행사 준비하기</b><span>내 행사 이름·장소·회차·명단을 넣고, 실제 스태프 휴대폰·관객 휴대폰·프로젝터를 연결하는 곳이에요. 입력한 내용은 이 컴퓨터에 저장되고, 아래 "실행"의 링크로 행사 당일 기기를 엽니다.</span></a>
+  <a class="mode" id="mDemo" href="#demo"><b>예시로 체험하기 — 가상의 행사</b><span>처음 쓰는 사람을 위한 연습장이에요. 예시 행사와 가상의 명단으로 데스크 → 입장권 → 프로젝션 흐름을 눌러 봅니다. 내 행사 설정과는 따로 저장되고, 서로 영향을 주지 않아요.</span></a>
+  <a class="mode" id="mSetup" href="./"><b>내 행사 세팅</b><span>내 행사 이름·장소·회차·명단을 넣는 곳이에요. 오른쪽 미리보기에서 내 데이터 그대로 흐름을 눌러 볼 수 있고, 아래 "실행"의 링크로 행사 당일 스태프 휴대폰과 프로젝터를 엽니다.</span></a>
 </div></div>
 <div id="demoBar" hidden style="background:#bef83c;color:#0f1417">
   <div style="max-width:1440px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center">
-    <strong>시연 중</strong>
+    <strong>예시로 체험 중 (가상의 행사)</strong>
     <span style="font-size:14px">오른쪽 미리보기에서 바로 해보세요: ① 데스크에서 관객 누르기 → ② 입장권에서 입장하기 → ③ 5초 뒤 프로젝션에 이름</span>
     <span style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto">
       <a class="btn pri" id="dDesk" target="_blank" rel="noopener">① 데스크 크게 열기</a>
@@ -252,7 +252,7 @@ ol.check li{margin-bottom:4px}
 .pvname input{max-width:160px}
 </style>
 <aside class="pv" aria-label="미리보기">
-  <p>실제처럼 이어집니다: 데스크에서 관객 누르기 → 입장권에서 입장하기 → 프로젝션에 이름.</p>
+  <p id="pvLead">실제처럼 이어집니다: 데스크에서 관객 누르기 → 입장권에서 입장하기 → 프로젝션에 이름.</p>
   <div class="pvrow">
     <div class="step"><h3><span class="num">1</span>티켓 데스크 <small>스태프 휴대폰</small></h3><div class="phone"><iframe id="pvDesk" title="티켓 데스크 미리보기"></iframe></div></div>
     <div class="arrow" aria-hidden="true">→</div>
@@ -552,6 +552,7 @@ if(DEMO){
   $("dReset").onclick = () => { cfg = sample(); bindAll(); save(); build().then(() => previews(true)); };
 }
 $(DEMO ? "mDemo" : "mSetup").setAttribute("aria-current", "true");
+if(!DEMO) $("pvLead").innerHTML = "<b>내 행사 데이터로 미리 눌러 보기</b> — 데스크에서 관객 누르기 → 입장권에서 입장하기 → 프로젝션에 이름. 왼쪽에서 바꾸면 바로 반영됩니다.";
 $("mDemo").onclick = e => { e.preventDefault(); if(!DEMO){ location.hash = "demo"; location.reload(); } };
 $("mSetup").onclick = e => { e.preventDefault(); if(DEMO) location.href = location.pathname; };
 cfg = load(); save(); EW.use(cfg); bindAll();
