@@ -24,9 +24,13 @@ h1{font-size:18px;margin:0}
 input,textarea{font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);width:100%;box-sizing:border-box}
 textarea{min-height:180px;font-family:var(--mono);font-size:14px}
 ul{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-li button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}
-li:last-child button{border-bottom:0}
-li button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+li{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+li:last-child{border-bottom:0}
+li button.main{all:unset;box-sizing:border-box;flex:1;min-width:0;display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:10px;padding:14px 12px 14px 16px;cursor:pointer}
+li button.pj{all:unset;box-sizing:border-box;flex:none;cursor:pointer;margin:8px 10px 8px 0;padding:0 10px;border-radius:8px;border:1px solid var(--done);color:var(--done);font-size:12.5px;font-weight:600;white-space:nowrap}
+li button.pj:focus-visible{outline:2px solid var(--accent)}
+li button.pj.sent{background:var(--done);color:#fff}
+li button.main:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .no{font-family:var(--mono);font-size:17px;color:var(--accent)}
 .nm{font-size:16px}.nm.walk{color:var(--muted)}
 .st{font-size:12px;color:var(--muted)}.used .st{color:var(--done);font-weight:600}
@@ -46,8 +50,8 @@ li button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .dlg{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 18px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;text-align:left}
 .dlg.c{text-align:center;align-items:center;max-width:340px}
 .row .warn{background:#d64545;border-color:#d64545;color:#fff;font-weight:600}
-.walk{width:100%;max-width:340px;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px;text-align:left}
-.walk .ok{font:inherit;font-size:16px;padding:14px;border-radius:10px;border:1px solid var(--done);background:transparent;color:var(--done);font-weight:600;cursor:pointer}
+.walk{width:100%;max-width:420px;display:grid;gap:6px;text-align:left}
+.row .pjb{background:transparent;color:var(--done)}
 .row .ok{background:var(--done);border-color:var(--done);color:#fff;font-weight:600}
 a{color:var(--accent)}
 </style>
@@ -72,13 +76,10 @@ a{color:var(--accent)}
   <div id="qr"></div>
   <p class="big" id="sNo"></p>
   <p class="who" id="sName"></p>
-  <div class="row"><button id="back">닫기</button><button class="ok" id="done">입장권 발급 완료</button></div>
-  <div class="walk" id="direct">
-    <p class="hint">휴대폰이 없거나 QR이 어려운 관객은 여기서 바로 입장시키면 프로젝션에 이름이 뜹니다.</p>
-    <label class="hint" for="dName" id="dNameL" hidden>관객 이름</label>
-    <input id="dName" maxlength="12" autocomplete="off" hidden>
-    <button class="ok" id="dGo" style="width:100%">휴대폰 없이 바로 입장</button>
-  </div>
+  <div class="walk"><label class="hint" for="dName" id="dNameL" hidden>현장 관객 이름 (프로젝션에 출력할 때)</label>
+  <input id="dName" maxlength="12" autocomplete="off" hidden></div>
+  <div class="row" style="max-width:420px"><button id="back">닫기</button><button class="ok" id="done">입장권 발급 완료</button><button class="ok pjb" id="dGo">프로젝션에 이름 출력</button></div>
+  <p class="hint" id="dMsg">휴대폰이 없거나 QR이 어려운 관객, 또는 미리 확인할 때는 "프로젝션에 이름 출력"을 누르세요.</p>
   <a id="openTicket" class="hint" href="#" target="_blank" rel="noopener">이 입장권을 이 기기에서 열어 보기</a>
 </div>
 
@@ -125,7 +126,7 @@ function renderList(){
   const all = EW.codes(E.sessions[si]);
   const pool = q ? E.sessions.flatMap(EW.codes) : all;
   pool.filter(c => !q || c.includes(q) || (names[c] || "").includes(q)).forEach(c => {
-    const li = document.createElement("li"), b = document.createElement("button");
+    const li = document.createElement("li"), b = document.createElement("button"); b.className = "main";
     if(used[c]) b.classList.add("used");
     b.innerHTML = '<span class="no"></span><span class="nm"></span><span class="st"></span>';
     b.querySelector(".no").textContent = c;
@@ -133,7 +134,16 @@ function renderList(){
     const nm = b.querySelector(".nm");
     if(names[c]) nm.textContent = names[c]; else { nm.textContent = "현장 관객"; nm.classList.add("walk"); }
     b.onclick = () => used[c] ? askUndo(c) : show(c);
-    li.appendChild(b); ul.appendChild(li);
+    const pj = document.createElement("button"); pj.className = "pj"; pj.textContent = "프로젝션 출력";
+    pj.setAttribute("aria-label", c + "번 " + (names[c] || "현장 관객") + " 이름을 프로젝션에 출력");
+    pj.onclick = async () => {
+      if(!names[c]){ show(c); $("dName").focus(); return; }
+      pj.textContent = "보내는 중…";
+      const ok = await project(c, names[c]);
+      pj.textContent = ok ? "보냄" : "실패·다시"; if(ok) pj.classList.add("sent");
+      setTimeout(() => renderList(), ok ? 1500 : 4000);
+    };
+    li.append(b, pj); ul.appendChild(li);
   });
   $("count").textContent = `${E.sessions[si].label} · 입장 ${all.filter(c => used[c] === "in").length} · 발급 ${all.filter(c => used[c]).length} / ${all.length}`;
 }
@@ -157,20 +167,28 @@ async function show(c){
   $("sName").textContent = names[c] || "현장 관객";
   $("openTicket").href = url;
   $("dName").value = ""; $("dName").hidden = $("dNameL").hidden = !!names[c];
-  $("dGo").disabled = used[c] === "in"; $("dGo").textContent = used[c] === "in" ? "이미 입장했어요" : "휴대폰 없이 바로 입장";
+  $("dGo").disabled = false; $("dGo").textContent = "프로젝션에 이름 출력";
+  $("dMsg").textContent = "휴대폰이 없거나 QR이 어려운 관객, 또는 미리 확인할 때는 \"프로젝션에 이름 출력\"을 누르세요.";
   $("show").hidden = false;
   if(EW.preview) parent.postMessage({ ew: "ticket", url }, "*");
 }
 $("openTicket").addEventListener("click", e => { if(EW.preview){ e.preventDefault(); parent.postMessage({ ew: "ticket", url: $("openTicket").href }, "*"); } });
 $("back").onclick = () => $("show").hidden = true;
 $("done").onclick = () => { if(used[current] !== "in") used[current] = true; saveUsed(); $("show").hidden = true; renderList(); };
+// 데스크에서 프로젝션으로 이름 보내기 (수동)
+async function project(c, name){
+  const ok = await EW.send("gate", { name, no: c, t: Date.now(), via: "desk" });
+  if(ok){ if(!names[c]){ names[c] = name; saveNames(); } used[c] = "in"; saveUsed(); }
+  return ok;
+}
 $("dGo").onclick = async () => {
   const c = current, name = names[c] || $("dName").value.trim();
-  if(!name){ $("dName").focus(); $("dNameL").textContent = "관객 이름을 적어 주세요"; return; }
-  $("dGo").disabled = true; $("dGo").textContent = "입장 신호 보내는 중…";
-  const ok = await EW.send("gate", { name, no: c, t: Date.now(), via: "desk" });
-  if(ok){ if(!names[c]){ names[c] = name; saveNames(); } used[c] = "in"; saveUsed(); $("show").hidden = true; renderList(); }
-  else { $("dGo").disabled = false; $("dGo").textContent = "신호가 안 갔어요. 다시 누르기"; }
+  if(!name){ $("dNameL").textContent = "현장 관객 이름을 먼저 적어 주세요"; $("dName").focus(); return; }
+  $("dGo").disabled = true; $("dGo").textContent = "보내는 중…";
+  const ok = await project(c, name);
+  $("dGo").disabled = false; $("dGo").textContent = ok ? "다시 출력" : "다시 보내기";
+  $("dMsg").textContent = ok ? `${name} 님 이름을 보냈어요. 약 ${E.timing.entryDelay}초 뒤 프로젝션에 뜹니다.` : EW.errorText();
+  renderList();
 };
 $("next").onclick = () => {
   const c = EW.codes(E.sessions[si]).find(c => !names[c] && !used[c]);
@@ -182,7 +200,7 @@ function askUndo(c){ undoCode = c; $("uMsg").textContent = `No.${c} ${names[c] |
 $("uNo").onclick = () => $("undo").hidden = true;
 $("uYes").onclick = () => {
   const c = undoCode; delete used[c]; saveUsed(); $("undo").hidden = true; renderList();
-  EW.send("reset", { reset: c, t: Date.now() });
+  EW.send("reset", { reset: c, t: Date.now() }, 2);
 };
 
 // 명단 편집

@@ -557,24 +557,28 @@ const OPENED = KEY + "-opened";
 let opened = {}, sent = {}; try { opened = JSON.parse(localStorage.getItem(OPENED) || "{}"); } catch(e) {}
 function markOpened(kind){ opened.desk = opened.wide = cfg.id; sent[kind] = links[kind]; try { localStorage.setItem(OPENED, JSON.stringify(opened)); } catch(e) {} staleCheck(); }
 function staleCheck(){ $("rbStale").hidden = !["desk", "wide"].some(k => opened[k] && opened[k] !== cfg.id); }
-let pushT = 0, booted = false;
+let pushT = 0, booted = false, lastPush = 0;
 function schedulePush(){
   if(!booted){ booted = true; sent.desk = links.desk; sent.wide = links.wide; return; }
-  clearTimeout(pushT); pushT = setTimeout(pushLive, 2500);
+  // 입력을 멈추고 6초 뒤, 그리고 직전 전송에서 최소 15초 지난 뒤에만 보냄 (신호 서비스 한도 보호)
+  clearTimeout(pushT);
+  const wait = Math.max(6000, 15000 - (Date.now() - lastPush));
+  pushT = setTimeout(pushLive, wait);
 }
 // 스태프 휴대폰이 찍는 데스크 QR이 화면에 보이면 '열었다'고 봄
 new IntersectionObserver(es => { if(es.some(e => e.isIntersecting)) markOpened("desk"); }).observe($("deskQr"));
 async function pushLive(){
   const kinds = ["desk", "wide"].filter(k => opened[k] === cfg.id && sent[k] !== links[k]);
   if(!kinds.length) return;
-  EW.use(cfg);
+  EW.use(cfg); lastPush = Date.now();
   let ok = true;
   for(const k of kinds){ const code = links[k].split("#~")[1]; if(await EW.pushConfig(k, code)) sent[k] = links[k]; else ok = false; }
   const t = new Date().toTimeString().slice(0, 5);
   $("rbLive").hidden = false;
   $("rbLive").style.color = ok ? "" : "var(--warn)";
   $("rbLive").textContent = ok ? `${t} 열어 둔 ${kinds.map(k => k === "desk" ? "티켓 데스크" : "프로젝션").join("·")}에 바뀐 설정을 보냈어요.`
-    : `${t} 설정을 보내지 못했어요. 인터넷 연결을 확인하거나, 위 버튼으로 다시 열어 주세요.`;
+    : `${t} 설정을 보내지 못했어요. ${EW.errorText().replace("다시 눌러 주세요.", "잠시 뒤 자동으로 다시 보내거나, 위 버튼으로 다시 열어 주세요.")}`;
+  if(!ok){ clearTimeout(pushT); pushT = setTimeout(pushLive, 30000); }
 }
 [["rbDesk","desk"],["nDesk","desk"],["openDesk","desk"],["dDesk","desk"],["rbWide","wide"],["nWide","wide"],["openWide","wide"],["dWide","wide"]].forEach(([id, k]) => $(id).addEventListener("click", () => markOpened(k)));
 document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener("click", () => markOpened(b.dataset.copy)));

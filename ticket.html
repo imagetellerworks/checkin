@@ -120,7 +120,7 @@ $("askForm").addEventListener("submit", e => {
 
 $("enter").addEventListener("click", async () => {
   const btn = $("enter"), v = EW.vars({ no: code });
-  btn.disabled = true; btn.textContent = "입장 중…";
+  btn.disabled = true; btn.textContent = "입장 중… 잠시만요";
   const ok = await EW.send("gate", { name: nameFor(code), no: code, t: Date.now() });
   if(ok){
     EW.set("entered-" + code, String(Date.now()));
@@ -129,7 +129,7 @@ $("enter").addEventListener("click", async () => {
     txt("foot", EW.fill(E.ticket.after, v));
   } else {
     btn.disabled = false; btn.textContent = "다시 눌러 입장하기";
-    txt("foot", "신호가 닿지 않았어요. 와이파이나 데이터 연결을 확인하고 다시 눌러주세요.");
+    txt("foot", EW.errorText());
   }
 });
 

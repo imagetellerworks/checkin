@@ -125,13 +125,29 @@
       W.set("epoch", String(W.E.resetCode));
     },
 
-    async send(kind, obj) {
+    // 실패하면 잠깐 기다렸다가 몇 번 더 보냄. W.lastError에 이유를 남김
+    async send(kind, obj, tries) {
       const msg = JSON.stringify(Object.assign({ ev: W.E.id }, obj));
       if (W.bc) W.bc.postMessage({ kind, msg });
       if (W.preview) return true;
       if (!W.online) return !!W.bc;
-      try { const r = await fetch(W.url[kind], { method: "POST", body: msg }); return r.ok; }
-      catch (e) { return false; }
+      const waits = [0, 1500, 4000, 8000].slice(0, tries || 4);
+      for (const ms of waits) {
+        if (ms) await W.sleep(ms);
+        try {
+          const r = await fetch(W.url[kind], { method: "POST", body: msg });
+          if (r.ok) { W.lastError = ""; return true; }
+          W.lastError = r.status === 429 ? "busy" : "http" + r.status;
+          if (r.status >= 400 && r.status < 500 && r.status !== 429) break;
+        } catch (e) { W.lastError = navigator.onLine === false ? "offline" : "network"; }
+      }
+      return false;
+    },
+    errorText() {
+      return { busy: "신호 서비스가 요청이 많아 잠시 막혔어요. 30초쯤 뒤 다시 눌러 주세요.",
+               offline: "인터넷에 연결돼 있지 않아요. 와이파이나 데이터를 켜고 다시 눌러 주세요.",
+               network: "신호 서비스에 닿지 않았어요. 인터넷 연결을 확인하고 다시 눌러 주세요." }[W.lastError]
+        || "신호가 닿지 않았어요 (" + (W.lastError || "알 수 없음") + "). 다시 눌러 주세요.";
     },
     listen(kind, fn, onState) {
       const ok = m => { try { const d = JSON.parse(m); return !d.ev || d.ev === W.E.id; } catch (e) { return false; } };
@@ -174,7 +190,7 @@
     async pushConfig(role, code) {
       const size = 3000, n = Math.ceil(code.length / size), v = Date.now().toString(36) + role;
       let ok = true;
-      for (let i = 0; i < n; i++) ok = (await W.send("config", { role, v, i, n, c: code.slice(i * size, (i + 1) * size) })) && ok;
+      for (let i = 0; i < n; i++) ok = (await W.send("config", { role, v, i, n, c: code.slice(i * size, (i + 1) * size) }, 1)) && ok;
       return ok;
     },
 
