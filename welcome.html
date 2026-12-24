@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>환영 화면</title>
+<title>프로젝션 화면</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{--ui:"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace;color-scheme:dark}
@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
   <p id="verse"></p>
 </div>
 <div id="status">● 연결 중</div>
-<div id="start">클릭하면 전체화면으로 시작합니다<small>넓은 환영 화면 · T 테스트 · R 입장 기록 비우기 · F 전체화면</small></div>
+<div id="start">클릭하면 전체화면으로 시작합니다<small>프로젝션 화면 · T 테스트 · R 입장 기록 비우기 · F 전체화면</small></div>
 <script src="common.js"></script>
 <script>
 {
@@ -110,7 +110,7 @@ function arrive(data){
   let d; try { d = JSON.parse(data); } catch(e){ return; }
   if(!d || !d.name) return;
   const key = d.no + ":" + d.t; if(seen.has(key)) return; seen.add(key);
-  const delay = EW.preview ? 0 : E.timing.entryDelay * 1000;
+  const delay = E.timing.entryDelay * 1000;
   setTimeout(() => { queue.push([String(d.name).slice(0, 20), String(d.no || "")]); pump(); }, delay);
 }
 
@@ -126,7 +126,7 @@ function arrive(data){
   $("cTitle").textContent = E.title;
   $("cSub").textContent = [E.subtitle, E.venue].filter(Boolean).join(" · ");
   if(E.idle.page){ frame.hidden = false; card.hidden = true; }
-  document.title = E.title + " 환영 화면";
+  document.title = E.title + " 프로젝션 화면";
   setTheme(0);
   try { entered = JSON.parse(EW.get("entered-names") || "[]"); } catch(e) {}
   if(!EW.configured) status.textContent = "● 설정 없음 — 대시보드에서 열어 주세요";
@@ -134,13 +134,7 @@ function arrive(data){
     status.textContent = st === "on" ? "● 연결됨" : st === "local" ? "● 리허설 모드 · 같은 브라우저 탭과 연결" : "● 재연결 중";
     status.style.color = st === "retry" ? "#7a3a3a" : "#3a5a2a";
   });
-  if(EW.preview){
-    // 대시보드 미리보기: 예시 이름으로 계속 재생
-    $("start").hidden = true; status.hidden = true; entered = [];
-    const name = new URLSearchParams(location.search).get("name") || "홍길동";
-    const loop = () => { arrive(JSON.stringify({ name, no: "demo", t: Date.now() })); };
-    loop(); setInterval(() => { if(!busy) loop(); }, 2000);
-  }
+  if(EW.preview){ $("start").hidden = true; status.hidden = true; entered = []; EW.del("entered-names"); idleCycle(); }
 })();
 
 $("start").onclick = function(){

@@ -22,19 +22,12 @@
       askName: "입장권을 만들기 위해\n이름을 알려주세요."
     },
     wide: { width: 3840, height: 1080, text: "환영합니다, {name} 님,\n오늘 함께해 주셔서 고맙습니다!", fontSize: 150 },
-    second: {
-      width: 1920, height: 1080,
-      greet: "안녕하세요 {name} 님, 만나서 반갑습니다.\n\n시작 전에\n오늘의 마음을 알려주시겠어요?",
-      idle: "안녕하세요, 만나서 반갑습니다.\n\n시작 전에\n오늘의 마음을 알려주시겠어요?",
-      qrUrl: "", qrCaption: "QR을 찍고\n오늘의 마음을 알려주세요"
-    },
     idle: { page: "", titleSeconds: 40, replay: true, replaySeconds: 8, verses: ["오늘 이 자리에\n와 주셔서 고맙습니다."] },
-    timing: { entryDelay: 5, wideHold: 16.5, secondHold: 23 },
+    timing: { entryDelay: 5, wideHold: 16.5 },
     colors: {
       brand: "#2c00ff",
       themes: [["#bef83c", "#0f1417", "#0f1417"], ["#ffffff", "#6045f4", "#0f1417"], ["#6045f4", "#ffffff", "#bef83c"], ["#0f1417", "#ebebed", "#bef83c"]],
-      idleBg: "#0f1417", idleText: "#ebebed",
-      second: { bg: "#0f1417", text: "#ebebed", accent: "#bef83c" }
+      idleBg: "#0f1417", idleText: "#ebebed"
     },
     resetCode: "1",
     roster: {}                 // 데스크 링크에만 담김: { "101": "홍길동" }

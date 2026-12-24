@@ -85,10 +85,10 @@ a{color:var(--accent)}
 <div id="roster" class="overlay dim" hidden>
   <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rTitle">
     <p class="who" id="rTitle">명단</p>
-    <p class="hint">한 줄에 한 명. "번호 이름" 형식(예: 101 홍길동). 번호 없이 이름만 쓰면 현재 회차의 빈 번호부터 채웁니다. 명단은 이 기기에만 저장됩니다.</p>
+    <p class="hint" id="rHint">이름만 쉼표나 줄바꿈으로 구분해 적으세요. 적은 순서대로 이 회차의 첫 번호부터 붙습니다. 명단은 이 기기에만 저장됩니다.</p>
     <label class="hint" for="rText">명단 입력</label>
     <textarea id="rText" spellcheck="false"></textarea>
-    <div class="row" style="max-width:none"><button id="rClear" class="warn">명단 지우기</button><button id="rCancel">닫기</button><button id="rSave" class="ok">저장</button></div>
+    <div class="row" style="max-width:none"><button id="rClear" class="warn">이 회차 명단 지우기</button><button id="rCancel">닫기</button><button id="rSave" class="ok">저장</button></div>
   </div>
 </div>
 
@@ -149,7 +149,9 @@ async function show(c){
   $("sName").textContent = names[c] || "현장 관객";
   $("openTicket").href = url;
   $("show").hidden = false;
+  if(EW.preview) parent.postMessage({ ew: "ticket", url }, "*");
 }
+$("openTicket").addEventListener("click", e => { if(EW.preview){ e.preventDefault(); parent.postMessage({ ew: "ticket", url: $("openTicket").href }, "*"); } });
 $("back").onclick = () => $("show").hidden = true;
 $("done").onclick = () => { used[current] = true; saveUsed(); $("show").hidden = true; renderList(); };
 $("next").onclick = () => {
@@ -167,20 +169,22 @@ $("uYes").onclick = () => {
 
 // 명단 편집
 $("rosterBtn").onclick = () => {
-  $("rText").value = Object.keys(names).sort((a, b) => a - b).map(k => k + " " + names[k]).join("\n");
+  const cs = EW.codes(E.sessions[si]);
+  let last = -1; cs.forEach((c, i) => { if(names[c]) last = i; });
+  $("rTitle").textContent = E.sessions[si].label + " 명단";
+  $("rText").value = cs.slice(0, last + 1).map(c => names[c] || "").join("\n");
   $("roster").hidden = false;
 };
 $("rCancel").onclick = () => $("roster").hidden = true;
 $("rSave").onclick = () => {
-  const next = {}, free = EW.codes(E.sessions[si]);
-  $("rText").value.split("\n").map(l => l.trim()).filter(Boolean).forEach(l => {
-    const m = l.match(/^(\d{1,4})[\s,\t.:]+(.+)$/);
-    if(m) next[m[1]] = m[2].trim();
-    else { const c = free.find(c => !next[c]); if(c) next[c] = l; }
-  });
-  names = next; saveNames(); $("roster").hidden = true; renderList();
+  const cs = EW.codes(E.sessions[si]);
+  const list = $("rText").value.split(/[,，、\n\r]+/).map(x => x.trim()).filter(Boolean);
+  cs.forEach(c => delete names[c]);
+  list.slice(0, cs.length).forEach((n, i) => names[cs[i]] = n);
+  if(list.length > cs.length) $("count").textContent = `자리 수보다 ${list.length - cs.length}명 많아 뒤쪽은 넣지 못했어요`;
+  saveNames(); $("roster").hidden = true; renderList();
 };
-$("rClear").onclick = () => { names = {}; saveNames(); EW.del("used"); used = {}; $("rText").value = ""; $("roster").hidden = true; renderList(); };
+$("rClear").onclick = () => { EW.codes(E.sessions[si]).forEach(c => { delete names[c]; delete used[c]; }); saveNames(); saveUsed(); $("rText").value = ""; $("roster").hidden = true; renderList(); };
 
 $("q").oninput = renderList;
 

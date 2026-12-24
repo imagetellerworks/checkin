@@ -141,7 +141,7 @@ async function boot(){
   document.title = E.title + " 입장권";
   EW.epoch(["entered-"]);
   if(E.name && code && (EW.preview || !nameFor(code))) EW.set("name-" + code, E.name);
-  if(EW.preview) EW.del("entered-" + code);   // 미리보기는 늘 입장 전 상태로
+  if(EW.preview){ EW.del("entered-" + code); if(!E.name) EW.del("name-" + code); }   // 미리보기는 늘 입장 전 상태로
   // 이름이 담긴 긴 주소를 번호만 남기고 정리 (기기에 저장이 되는 경우에만)
   if(!EW.preview && EW.configured && EW.store.get("ew-cfg:ticket")) history.replaceState(null, "", "#" + code);
   render(); checkCancel();
