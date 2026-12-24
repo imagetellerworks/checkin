@@ -46,6 +46,8 @@ li button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .dlg{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 18px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;text-align:left}
 .dlg.c{text-align:center;align-items:center;max-width:340px}
 .row .warn{background:#d64545;border-color:#d64545;color:#fff;font-weight:600}
+.walk{width:100%;max-width:340px;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px;text-align:left}
+.walk .ok{font:inherit;font-size:16px;padding:14px;border-radius:10px;border:1px solid var(--done);background:transparent;color:var(--done);font-weight:600;cursor:pointer}
 .row .ok{background:var(--done);border-color:var(--done);color:#fff;font-weight:600}
 a{color:var(--accent)}
 </style>
@@ -70,15 +72,21 @@ a{color:var(--accent)}
   <div id="qr"></div>
   <p class="big" id="sNo"></p>
   <p class="who" id="sName"></p>
-  <div class="row"><button id="back">닫기</button><button class="ok" id="done">입장 완료</button></div>
+  <div class="row"><button id="back">닫기</button><button class="ok" id="done">입장권 발급 완료</button></div>
+  <div class="walk" id="direct">
+    <p class="hint">휴대폰이 없거나 QR이 어려운 관객은 여기서 바로 입장시키면 프로젝션에 이름이 뜹니다.</p>
+    <label class="hint" for="dName" id="dNameL" hidden>관객 이름</label>
+    <input id="dName" maxlength="12" autocomplete="off" hidden>
+    <button class="ok" id="dGo" style="width:100%">휴대폰 없이 바로 입장</button>
+  </div>
   <a id="openTicket" class="hint" href="#" target="_blank" rel="noopener">이 입장권을 이 기기에서 열어 보기</a>
 </div>
 
 <div id="undo" class="overlay dim" hidden>
   <div class="dlg c" role="dialog" aria-modal="true" aria-labelledby="uTitle">
-    <p class="who" id="uTitle">입장 완료를 취소할까요?</p>
+    <p class="who" id="uTitle">기록을 취소할까요?</p>
     <p class="hint" id="uMsg"></p>
-    <div class="row"><button id="uNo">아니요</button><button class="warn" id="uYes">입장 취소</button></div>
+    <div class="row"><button id="uNo">아니요</button><button class="warn" id="uYes">취소하기</button></div>
   </div>
 </div>
 
@@ -121,13 +129,13 @@ function renderList(){
     if(used[c]) b.classList.add("used");
     b.innerHTML = '<span class="no"></span><span class="nm"></span><span class="st"></span>';
     b.querySelector(".no").textContent = c;
-    b.querySelector(".st").textContent = used[c] ? "입장 완료" : "QR 보기";
+    b.querySelector(".st").textContent = used[c] === "in" ? "입장 완료" : used[c] ? "발급 완료" : "QR 보기";
     const nm = b.querySelector(".nm");
     if(names[c]) nm.textContent = names[c]; else { nm.textContent = "현장 관객"; nm.classList.add("walk"); }
     b.onclick = () => used[c] ? askUndo(c) : show(c);
     li.appendChild(b); ul.appendChild(li);
   });
-  $("count").textContent = `${E.sessions[si].label} 입장 ${all.filter(c => used[c]).length} / ${all.length}`;
+  $("count").textContent = `${E.sessions[si].label} · 입장 ${all.filter(c => used[c] === "in").length} · 발급 ${all.filter(c => used[c]).length} / ${all.length}`;
 }
 
 async function ticketLink(c){
@@ -148,12 +156,22 @@ async function show(c){
   $("sNo").textContent = "No." + c;
   $("sName").textContent = names[c] || "현장 관객";
   $("openTicket").href = url;
+  $("dName").value = ""; $("dName").hidden = $("dNameL").hidden = !!names[c];
+  $("dGo").disabled = used[c] === "in"; $("dGo").textContent = used[c] === "in" ? "이미 입장했어요" : "휴대폰 없이 바로 입장";
   $("show").hidden = false;
   if(EW.preview) parent.postMessage({ ew: "ticket", url }, "*");
 }
 $("openTicket").addEventListener("click", e => { if(EW.preview){ e.preventDefault(); parent.postMessage({ ew: "ticket", url: $("openTicket").href }, "*"); } });
 $("back").onclick = () => $("show").hidden = true;
-$("done").onclick = () => { used[current] = true; saveUsed(); $("show").hidden = true; renderList(); };
+$("done").onclick = () => { if(used[current] !== "in") used[current] = true; saveUsed(); $("show").hidden = true; renderList(); };
+$("dGo").onclick = async () => {
+  const c = current, name = names[c] || $("dName").value.trim();
+  if(!name){ $("dName").focus(); $("dNameL").textContent = "관객 이름을 적어 주세요"; return; }
+  $("dGo").disabled = true; $("dGo").textContent = "입장 신호 보내는 중…";
+  const ok = await EW.send("gate", { name, no: c, t: Date.now(), via: "desk" });
+  if(ok){ if(!names[c]){ names[c] = name; saveNames(); } used[c] = "in"; saveUsed(); $("show").hidden = true; renderList(); }
+  else { $("dGo").disabled = false; $("dGo").textContent = "신호가 안 갔어요. 다시 누르기"; }
+};
 $("next").onclick = () => {
   const c = EW.codes(E.sessions[si]).find(c => !names[c] && !used[c]);
   if(c) show(c); else $("count").textContent = `${E.sessions[si].label} 현장 번호가 모두 사용됐어요`;
@@ -211,6 +229,12 @@ function applyCfg(){
   }
   $("app").hidden = false;
   applyCfg();
+  EW.listen("gate", m => {
+    let d; try { d = JSON.parse(m); } catch(e){ return; }
+    if(!d || !d.no || !EW.session(d.no)) return;
+    used[d.no] = "in"; if(d.name && !names[d.no]){ names[d.no] = String(d.name).slice(0, 20); saveNames(); }
+    saveUsed(); renderList();
+  });
   if(!EW.preview) EW.onConfig("desk", async (cfg, part) => {
     E = cfg;
     if(part.roster){ names = Object.assign({}, part.roster); saveNames(); }
