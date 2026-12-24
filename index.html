@@ -29,15 +29,28 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
   <h1>관객 입장 시스템 세팅</h1>
   <p>① 티켓 데스크 → ② 관객 입장권 → ③ 프로젝션. 이 화면에서 바꾼 내용은 이 컴퓨터에 자동 저장됩니다.</p>
 </div></header>
+<style>
+.modes{background:var(--panel);border-bottom:1px solid var(--line)}
+.modes .in{max-width:1440px;margin:0 auto;padding:14px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.mode{display:block;text-decoration:none;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+.mode b{display:block;font-size:16px;margin-bottom:2px}
+.mode span{font-size:13.5px;color:var(--sub);line-height:1.5}
+.mode[aria-current=true]{border-color:var(--ac);background:light-dark(#f2f0ff,#1b1736)}
+.mode[aria-current=true] b::after{content:" · 지금 여기";font-size:12px;font-weight:600;color:var(--ac2)}
+.mode:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+</style>
+<div class="modes"><div class="in">
+  <a class="mode" id="mDemo" href="#demo"><b>시연 — 먼저 눌러 보기</b><span>예시 행사와 가상의 명단이 미리 들어 있어요. 오른쪽 세 화면에서 데스크 → 입장권 → 프로젝션 흐름을 연습합니다. 이 브라우저 안에서만 움직이고, 여기서 바꾼 내용은 실제 행사에 쓰이지 않아요.</span></a>
+  <a class="mode" id="mSetup" href="./"><b>세팅 — 내 행사 준비하기</b><span>내 행사 이름·장소·회차·명단을 넣고, 실제 스태프 휴대폰·관객 휴대폰·프로젝터를 연결하는 곳이에요. 입력한 내용은 이 컴퓨터에 저장되고, 아래 "실행"의 링크로 행사 당일 기기를 엽니다.</span></a>
+</div></div>
 <div id="demoBar" hidden style="background:#bef83c;color:#0f1417">
   <div style="max-width:1440px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center">
-    <strong>시연 중 · 예시 행사와 가상의 명단</strong>
+    <strong>시연 중</strong>
     <span style="font-size:14px">오른쪽 미리보기에서 바로 해보세요: ① 데스크에서 관객 누르기 → ② 입장권에서 입장하기 → ③ 5초 뒤 프로젝션에 이름</span>
     <span style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto">
       <a class="btn pri" id="dDesk" target="_blank" rel="noopener">① 데스크 크게 열기</a>
       <a class="btn pri" id="dWide" target="_blank" rel="noopener">③ 프로젝션 크게 열기</a>
       <button id="dReset">시연 처음부터</button>
-      <a class="btn" href="./">내 행사 세팅으로</a>
     </span>
   </div>
 </div>
@@ -538,11 +551,10 @@ if(DEMO){
   // 섹션 이동이 주소의 #demo를 지우지 않게
   document.querySelectorAll(".nav a").forEach(a => a.onclick = e => { e.preventDefault(); document.querySelector(a.getAttribute("href")).scrollIntoView({ behavior: "smooth" }); });
   $("dReset").onclick = () => { cfg = sample(); bindAll(); save(); build().then(() => previews(true)); };
-} else {
-  const p = document.createElement("a"); p.href = "#demo"; p.textContent = "시연해 보기"; p.className = "btn"; p.style.cssText = "background:#fff;color:#2c00ff;border:0";
-  p.onclick = e => { e.preventDefault(); location.hash = "demo"; location.reload(); };
-  document.querySelector(".top .in").appendChild(p);
 }
+$(DEMO ? "mDemo" : "mSetup").setAttribute("aria-current", "true");
+$("mDemo").onclick = e => { e.preventDefault(); if(!DEMO){ location.hash = "demo"; location.reload(); } };
+$("mSetup").onclick = e => { e.preventDefault(); if(DEMO) location.href = location.pathname; };
 cfg = load(); save(); EW.use(cfg); bindAll();
 build().then(previews);
 }
