@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>티켓 데스크</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+[hidden]{display:none!important}html,body{margin:0}
+:root{--bg:#eef1f4;--surface:#fff;--fg:#141a22;--muted:#66707d;--line:#d5dbe2;--accent:#3d5afe;--done:#1f8f5f;
+  --sans:"IBM Plex Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme: dark){:root{--bg:#0b0e13;--surface:#121720;--fg:#e8ecf2;--muted:#8a94a3;--line:#252d3a;--accent:#7d93ff;--done:#4cc38a;color-scheme:dark}}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px}
+.wrap{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-size:18px;margin:0}
+.sub{font-size:12px;color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button,.next,.ghost{font:inherit;font-size:15px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;min-height:44px}
+.tabs button{flex:1 1 30%}
+.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.next{background:transparent;border-style:dashed;color:var(--accent);font-weight:600}
+.ghost{font-size:13px;padding:8px 12px;min-height:40px}
+input,textarea{font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);width:100%;box-sizing:border-box}
+textarea{min-height:180px;font-family:var(--mono);font-size:14px}
+ul{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+li button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+li:last-child button{border-bottom:0}
+li button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.no{font-family:var(--mono);font-size:17px;color:var(--accent)}
+.nm{font-size:16px}.nm.walk{color:var(--muted)}
+.st{font-size:12px;color:var(--muted)}.used .st{color:var(--done);font-weight:600}
+.used .no,.used .nm{opacity:.45}
+.count{font-size:13px;color:var(--muted)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.overlay{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:20;
+  padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));text-align:center;overflow:auto}
+#qr{background:#fff;padding:14px;border-radius:12px;line-height:0;width:min(78vw,330px)}
+#qr svg{width:100%;height:auto;display:block}
+.big{font-family:var(--mono);font-size:40px;color:var(--accent);margin:0}
+.who{font-size:20px;margin:0}
+.hint{font-size:14px;color:var(--muted);margin:0}
+.row{display:flex;gap:10px;width:100%;max-width:340px}
+.row button{flex:1;font:inherit;font-size:16px;padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.dim{background:rgba(10,14,20,.55)}
+.dlg{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 18px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;text-align:left}
+.dlg.c{text-align:center;align-items:center;max-width:340px}
+.row .warn{background:#d64545;border-color:#d64545;color:#fff;font-weight:600}
+.row .ok{background:var(--done);border-color:var(--done);color:#fff;font-weight:600}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" hidden>
+  <div class="bar"><div><h1 id="title">티켓 데스크</h1><div class="sub" id="sub"></div></div><button class="ghost" id="rosterBtn">명단</button></div>
+  <div class="tabs" id="tabs"></div>
+  <input id="q" type="search" placeholder="이름 또는 번호 검색 (전 회차)" autocomplete="off" aria-label="검색">
+  <button class="next" id="next">현장 관객 · 다음 번호 QR 띄우기</button>
+  <div class="count" id="count"></div>
+  <ul id="list"></ul>
+</div>
+
+<div class="wrap" id="none" hidden>
+  <h1>티켓 데스크</h1>
+  <p class="hint">행사 설정이 없습니다. 세팅 대시보드에서 "티켓 데스크 링크"를 받아 이 휴대폰에서 열어 주세요.</p>
+</div>
+
+<div id="show" class="overlay" hidden>
+  <p class="hint">관객 휴대폰 카메라로 이 QR을 찍게 해주세요</p>
+  <div id="qr"></div>
+  <p class="big" id="sNo"></p>
+  <p class="who" id="sName"></p>
+  <div class="row"><button id="back">닫기</button><button class="ok" id="done">입장 완료</button></div>
+  <a id="openTicket" class="hint" href="#" target="_blank" rel="noopener">이 입장권을 이 기기에서 열어 보기</a>
+</div>
+
+<div id="undo" class="overlay dim" hidden>
+  <div class="dlg c" role="dialog" aria-modal="true" aria-labelledby="uTitle">
+    <p class="who" id="uTitle">입장 완료를 취소할까요?</p>
+    <p class="hint" id="uMsg"></p>
+    <div class="row"><button id="uNo">아니요</button><button class="warn" id="uYes">입장 취소</button></div>
+  </div>
+</div>
+
+<div id="roster" class="overlay dim" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+    <p class="who" id="rTitle">명단</p>
+    <p class="hint">한 줄에 한 명. "번호 이름" 형식(예: 101 홍길동). 번호 없이 이름만 쓰면 현재 회차의 빈 번호부터 채웁니다. 명단은 이 기기에만 저장됩니다.</p>
+    <label class="hint" for="rText">명단 입력</label>
+    <textarea id="rText" spellcheck="false"></textarea>
+    <div class="row" style="max-width:none"><button id="rClear" class="warn">명단 지우기</button><button id="rCancel">닫기</button><button id="rSave" class="ok">저장</button></div>
+  </div>
+</div>
+
+<script src="lib/qrcode.js"></script>
+<script src="common.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+let E, si = 0, current = null, used = {}, names = {}, ticketBase = "";
+
+function saveUsed(){ EW.set("used", JSON.stringify(used)); }
+function saveNames(){ EW.set("roster", JSON.stringify(names)); }
+
+function renderTabs(){
+  const t = $("tabs"); t.innerHTML = "";
+  E.sessions.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.textContent = s.label; b.setAttribute("aria-pressed", i === si);
+    b.onclick = () => { si = i; renderTabs(); renderList(); };
+    t.appendChild(b);
+  });
+}
+function renderList(){
+  const q = $("q").value.trim();
+  const ul = $("list"); ul.innerHTML = "";
+  const all = EW.codes(E.sessions[si]);
+  const pool = q ? E.sessions.flatMap(EW.codes) : all;
+  pool.filter(c => !q || c.includes(q) || (names[c] || "").includes(q)).forEach(c => {
+    const li = document.createElement("li"), b = document.createElement("button");
+    if(used[c]) b.classList.add("used");
+    b.innerHTML = '<span class="no"></span><span class="nm"></span><span class="st"></span>';
+    b.querySelector(".no").textContent = c;
+    b.querySelector(".st").textContent = used[c] ? "입장 완료" : "QR 보기";
+    const nm = b.querySelector(".nm");
+    if(names[c]) nm.textContent = names[c]; else { nm.textContent = "현장 관객"; nm.classList.add("walk"); }
+    b.onclick = () => used[c] ? askUndo(c) : show(c);
+    li.appendChild(b); ul.appendChild(li);
+  });
+  $("count").textContent = `${E.sessions[si].label} 입장 ${all.filter(c => used[c]).length} / ${all.length}`;
+}
+
+async function ticketLink(c){
+  const s = EW.session(c) || {};
+  const part = EW.diff(EW.DEFAULTS, {
+    id: E.id, channelSecret: E.channelSecret, mode: E.mode, resetCode: E.resetCode,
+    title: E.title, venue: E.venue, ticket: E.ticket,
+    colors: { brand: E.colors.brand }, timing: { entryDelay: E.timing.entryDelay }
+  }) || {};
+  part.session = { label: s.label || "", time: s.time || "" };
+  if(names[c]) part.name = names[c];
+  return ticketBase + "#" + c + "~" + await EW.encode(part);
+}
+async function show(c){
+  current = c;
+  const url = await ticketLink(c);
+  $("qr").innerHTML = EW.qrSvg(url);
+  $("sNo").textContent = "No." + c;
+  $("sName").textContent = names[c] || "현장 관객";
+  $("openTicket").href = url;
+  $("show").hidden = false;
+}
+$("back").onclick = () => $("show").hidden = true;
+$("done").onclick = () => { used[current] = true; saveUsed(); $("show").hidden = true; renderList(); };
+$("next").onclick = () => {
+  const c = EW.codes(E.sessions[si]).find(c => !names[c] && !used[c]);
+  if(c) show(c); else $("count").textContent = `${E.sessions[si].label} 현장 번호가 모두 사용됐어요`;
+};
+
+let undoCode = null;
+function askUndo(c){ undoCode = c; $("uMsg").textContent = `No.${c} ${names[c] || "현장 관객"}`; $("undo").hidden = false; }
+$("uNo").onclick = () => $("undo").hidden = true;
+$("uYes").onclick = () => {
+  const c = undoCode; delete used[c]; saveUsed(); $("undo").hidden = true; renderList();
+  EW.send("reset", { reset: c, t: Date.now() });
+};
+
+// 명단 편집
+$("rosterBtn").onclick = () => {
+  $("rText").value = Object.keys(names).sort((a, b) => a - b).map(k => k + " " + names[k]).join("\n");
+  $("roster").hidden = false;
+};
+$("rCancel").onclick = () => $("roster").hidden = true;
+$("rSave").onclick = () => {
+  const next = {}, free = EW.codes(E.sessions[si]);
+  $("rText").value.split("\n").map(l => l.trim()).filter(Boolean).forEach(l => {
+    const m = l.match(/^(\d{1,4})[\s,\t.:]+(.+)$/);
+    if(m) next[m[1]] = m[2].trim();
+    else { const c = free.find(c => !next[c]); if(c) next[c] = l; }
+  });
+  names = next; saveNames(); $("roster").hidden = true; renderList();
+};
+$("rClear").onclick = () => { names = {}; saveNames(); EW.del("used"); used = {}; $("rText").value = ""; $("roster").hidden = true; renderList(); };
+
+$("q").oninput = renderList;
+
+(async () => {
+  E = await EW.load("desk");
+  if(!EW.configured){ $("none").hidden = false; return; }
+  ticketBase = E.ticketUrl || new URL("ticket.html", location.href).href.split("#")[0];
+  EW.epoch(["used"]);
+  try { used = JSON.parse(EW.get("used") || "{}"); } catch(e) { used = {}; }
+  let local = null; try { local = JSON.parse(EW.get("roster") || "null"); } catch(e) {}
+  const linked = EW.fromLink && E.roster && Object.keys(E.roster).length;
+  names = linked ? Object.assign({}, E.roster) : (local || {});
+  if(linked) saveNames();
+  // 주소에 담긴 명단은 기기에 저장한 뒤 주소에서 지움
+  if(EW.store.get("ew-cfg:desk")){
+    const cfg = JSON.parse(EW.store.get("ew-cfg:desk")); delete cfg.roster;
+    EW.store.set("ew-cfg:desk", JSON.stringify(cfg)); history.replaceState(null, "", location.pathname + location.search);
+  }
+  $("title").textContent = E.title + " 티켓 데스크";
+  $("sub").textContent = (E.venue || "") + (E.mode === "local" ? " · 리허설 모드(같은 브라우저 안에서만)" : "");
+  $("app").hidden = false;
+  renderTabs(); renderList();
+})();
+}
+</script>
+</body>
+</html>

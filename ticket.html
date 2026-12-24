@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>입장권</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#fff;--fg:#111418;--sub:#6b7178;--line:#e3e5ea;--blue:#2c00ff;--soft:#f2f0ff;
+  --ui:"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--ui);display:flex;flex-direction:column;text-align:center;-webkit-text-size-adjust:100%}
+.gut{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+header{background:var(--blue);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+header .gut{padding-block:11px}
+.htitle{font-size:10pt;font-weight:700;letter-spacing:.12em;margin:0}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:26px;padding-block:32px calc(32px + env(safe-area-inset-bottom,0px))}
+.hello{font-size:clamp(28px,8.5vw,40px);font-weight:700;line-height:1.3;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.hello b{color:var(--blue)}
+.num{font-family:var(--mono);font-weight:600;font-size:clamp(40px,13vw,60px);line-height:1;margin:0;color:var(--blue);font-variant-numeric:tabular-nums}
+.lead{font-size:clamp(19px,5.4vw,24px);line-height:1.5;margin:0;white-space:pre-line;text-wrap:balance}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+.meta{font-size:15px;color:var(--sub);margin:0;line-height:1.6}
+.meta b{color:var(--fg);font-weight:600}
+.go{font-size:17px;line-height:1.6;margin:0;white-space:pre-line}
+.btn{font:inherit;font-size:18px;font-weight:700;width:100%;padding:18px;border-radius:14px;border:0;background:var(--blue);color:#fff;cursor:pointer}
+.btn:disabled{background:var(--soft);color:var(--blue)}
+.btn:focus-visible{outline:3px solid #111418;outline-offset:3px}
+.foot{font-size:12px;color:var(--sub);margin:0}
+input{font:inherit;font-size:22px;font-weight:600;text-align:center;width:100%;padding:16px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--fg)}
+input:focus{outline:0;border-color:var(--blue)}
+.err{color:#d12d2d;font-size:14px;margin:0;min-height:1.4em}
+.reveal{animation:in .8s cubic-bezier(.2,.7,.2,1) both}.d2{animation-delay:.2s}.d3{animation-delay:.4s}
+@keyframes in{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.reveal{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="gut"><p class="htitle" id="htitle"></p></div></header>
+
+<main class="gut" id="ask" hidden>
+  <p class="hello" id="askHello"></p>
+  <p class="lead" id="askLead"></p>
+  <form id="askForm" novalidate>
+    <label for="nameIn" class="meta">이름</label>
+    <input id="nameIn" type="text" autocomplete="name" maxlength="12" enterkeyhint="done">
+    <p class="err" id="err"></p>
+    <button class="btn" type="submit">입장권 받기</button>
+  </form>
+</main>
+
+<main class="gut" id="ticket" hidden>
+  <p class="hello reveal" id="hello"></p>
+  <p class="num reveal d2" id="num"></p>
+  <p class="lead reveal d2" id="lead"></p>
+  <hr>
+  <p class="meta"><b id="round"></b><br><span id="where"></span></p>
+  <hr>
+  <p class="go reveal d3" id="go"></p>
+  <button class="btn reveal d3" id="enter" type="button"></button>
+  <p class="foot" id="foot"></p>
+</main>
+
+<main class="gut" id="nocode" hidden>
+  <p class="lead">입장 QR을 확인하지 못했습니다.</p>
+  <p class="meta">티켓 데스크에서 받은 QR을 다시 찍어주세요.</p>
+</main>
+
+<script src="common.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+let E, code = null;
+
+function nameFor(c){ return EW.get("name-" + c); }
+function txt(id, t){ $(id).textContent = t; }
+
+function render(){
+  ["ask","ticket","nocode"].forEach(id => $(id).hidden = true);
+  if(!/^\d{1,4}$/.test(code || "")){ $("nocode").hidden = false; return; }
+  const v = EW.vars({ no: code });
+  const name = nameFor(code);
+  if(!name){
+    txt("askHello", EW.fill(E.ticket.hello, v).replace(/,\s*$/, "."));
+    txt("askLead", EW.fill(E.ticket.askName, v));
+    $("ask").hidden = false; return;
+  }
+  $("hello").textContent = "";
+  $("hello").append(EW.fill(E.ticket.hello, v), document.createElement("br"));
+  const b = document.createElement("b"); b.textContent = name; $("hello").append(b, " 님");
+  txt("num", code);
+  txt("lead", EW.fill(E.ticket.lead, v));
+  const s = E.session || EW.session(code);
+  txt("round", s ? [s.label, s.time].filter(Boolean).join(" · ") : "");
+  txt("where", [E.title, E.venue].filter(Boolean).join(" · "));
+  txt("go", EW.fill(E.ticket.go, v));
+  const sent = EW.get("entered-" + code);
+  $("enter").disabled = !!sent;
+  txt("enter", sent ? EW.fill(E.ticket.done, v) : EW.fill(E.ticket.button, v));
+  txt("foot", sent ? EW.fill(E.ticket.after, v) : EW.fill(E.ticket.foot, v));
+  $("ticket").hidden = false;
+}
+
+async function checkCancel(){
+  const at = +EW.get("entered-" + code) || 0;
+  if(!at) return;
+  for(const m of await EW.recent("reset")){
+    let d; try { d = JSON.parse(m); } catch(e){ continue; }
+    if(d && String(d.reset) === code && d.t > at){ EW.del("entered-" + code); render(); return; }
+  }
+}
+
+$("askForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("nameIn").value.trim().replace(/\s+/g, " ");
+  if(!v){ txt("err", "이름을 입력해 주세요."); return; }
+  EW.set("name-" + code, v); txt("err", ""); render();
+});
+
+$("enter").addEventListener("click", async () => {
+  const btn = $("enter"), v = EW.vars({ no: code });
+  btn.disabled = true; btn.textContent = "입장 중…";
+  const ok = await EW.send("gate", { name: nameFor(code), no: code, t: Date.now() });
+  if(ok){
+    EW.set("entered-" + code, String(Date.now()));
+    await EW.sleep(EW.preview ? 300 : E.timing.entryDelay * 1000);
+    txt("enter", EW.fill(E.ticket.done, v));
+    txt("foot", EW.fill(E.ticket.after, v));
+  } else {
+    btn.disabled = false; btn.textContent = "다시 눌러 입장하기";
+    txt("foot", "신호가 닿지 않았어요. 와이파이나 데이터 연결을 확인하고 다시 눌러주세요.");
+  }
+});
+
+async function boot(){
+  E = await EW.load("ticket");
+  code = EW.head.split("/")[0];
+  document.documentElement.style.setProperty("--blue", E.colors.brand);
+  txt("htitle", E.title);
+  document.title = E.title + " 입장권";
+  EW.epoch(["entered-"]);
+  if(E.name && code && (EW.preview || !nameFor(code))) EW.set("name-" + code, E.name);
+  if(EW.preview) EW.del("entered-" + code);   // 미리보기는 늘 입장 전 상태로
+  // 이름이 담긴 긴 주소를 번호만 남기고 정리 (기기에 저장이 되는 경우에만)
+  if(!EW.preview && EW.configured && EW.store.get("ew-cfg:ticket")) history.replaceState(null, "", "#" + code);
+  render(); checkCancel();
+}
+boot().then(() => EW.listen("reset", m => {
+  let d; try { d = JSON.parse(m); } catch(e){ return; }
+  if(d && String(d.reset) === code){ EW.del("entered-" + code); render(); }
+}));
+addEventListener("hashchange", () => boot());
+document.addEventListener("visibilitychange", () => { if(!document.hidden && code) checkCancel(); });
+}
+</script>
+</body>
+</html>

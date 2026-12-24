@@ -1,0 +1,197 @@
+/* 공용 기능 — 담당자는 고칠 필요 없습니다. 모든 설정은 대시보드(index.html)에서 합니다. */
+(function () {
+
+  // 대시보드에서 아무것도 바꾸지 않았을 때의 기본값
+  const DEFAULTS = {
+    id: "my-event",
+    channelSecret: "",
+    mode: "online",            // online = 휴대폰→극장 화면, local = 같은 브라우저 탭끼리(리허설)
+    ticketUrl: "",
+    title: "행사 이름",
+    subtitle: "",
+    venue: "행사장",
+    sessions: [{ label: "1회차", time: "", start: 101, seats: 30 }],
+    ticket: {
+      hello: "환영합니다,",
+      lead: "당신은 {title}의\n{no}번째 손님입니다.",
+      go: "입구에 도착하면\n아래 버튼을 눌러 입장하세요.",
+      button: "입장하기",
+      done: "입장 완료",
+      after: "안으로 들어오세요. 기다리고 있었어요.",
+      foot: "이 화면이 입장권입니다 · 행사 중 다시 열 수 있어요",
+      askName: "입장권을 만들기 위해\n이름을 알려주세요."
+    },
+    wide: { width: 3840, height: 1080, text: "환영합니다, {name} 님,\n오늘 함께해 주셔서 고맙습니다!", fontSize: 150 },
+    second: {
+      width: 1920, height: 1080,
+      greet: "안녕하세요 {name} 님, 만나서 반갑습니다.\n\n시작 전에\n오늘의 마음을 알려주시겠어요?",
+      idle: "안녕하세요, 만나서 반갑습니다.\n\n시작 전에\n오늘의 마음을 알려주시겠어요?",
+      qrUrl: "", qrCaption: "QR을 찍고\n오늘의 마음을 알려주세요"
+    },
+    idle: { page: "", titleSeconds: 40, replay: true, replaySeconds: 8, verses: ["오늘 이 자리에\n와 주셔서 고맙습니다."] },
+    timing: { entryDelay: 5, wideHold: 16.5, secondHold: 23 },
+    colors: {
+      brand: "#2c00ff",
+      themes: [["#bef83c", "#0f1417", "#0f1417"], ["#ffffff", "#6045f4", "#0f1417"], ["#6045f4", "#ffffff", "#bef83c"], ["#0f1417", "#ebebed", "#bef83c"]],
+      idleBg: "#0f1417", idleText: "#ebebed",
+      second: { bg: "#0f1417", text: "#ebebed", accent: "#bef83c" }
+    },
+    resetCode: "1",
+    roster: {}                 // 데스크 링크에만 담김: { "101": "홍길동" }
+  };
+
+  const isObj = v => v && typeof v === "object" && !Array.isArray(v);
+  function merge(a, b) {
+    if (!isObj(b)) return b === undefined ? clone(a) : clone(b);
+    const out = isObj(a) ? clone(a) : {};
+    for (const k in b) out[k] = isObj(a && a[k]) && isObj(b[k]) ? merge(a[k], b[k]) : clone(b[k]);
+    return out;
+  }
+  function clone(v) { return v === undefined ? v : JSON.parse(JSON.stringify(v)); }
+  // 기본값과 다른 부분만 남김 (링크를 짧게)
+  function diff(a, b) {
+    if (isObj(a) && isObj(b)) {
+      const out = {}; let any = false;
+      for (const k in b) { const d = diff(a[k], b[k]); if (d !== undefined) { out[k] = d; any = true; } }
+      return any ? out : undefined;
+    }
+    return JSON.stringify(a) === JSON.stringify(b) ? undefined : b;
+  }
+
+  // ---- 설정 ↔ 링크 문자열 (압축 + base64url)
+  const b64 = bytes => { let s = ""; bytes.forEach(x => s += String.fromCharCode(x)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+  const unb64 = str => { str = str.replace(/-/g, "+").replace(/_/g, "/"); const s = atob(str + "===".slice((str.length + 3) % 4)); return Uint8Array.from(s, c => c.charCodeAt(0)); };
+  async function pipe(bytes, Stream) {
+    const s = new Blob([bytes]).stream().pipeThrough(new Stream("deflate-raw"));
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  async function encode(obj) {
+    const raw = new TextEncoder().encode(JSON.stringify(obj));
+    if ("CompressionStream" in self) { try { return "z" + b64(await pipe(raw, CompressionStream)); } catch (e) {} }
+    return "j" + b64(raw);
+  }
+  async function decode(str) {
+    if (!str) return null;
+    try {
+      const bytes = unb64(str.slice(1));
+      const raw = str[0] === "z" ? await pipe(bytes, DecompressionStream) : bytes;
+      return JSON.parse(new TextDecoder().decode(raw));
+    } catch (e) { return null; }
+  }
+
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+    keys(p) { try { return Object.keys(localStorage).filter(k => k.startsWith(p)); } catch (e) { return []; } }
+  };
+
+  const W = {
+    DEFAULTS, merge, diff, clone, encode, decode, store,
+    E: null,
+
+    // 주소의 "~설정" 부분을 읽고, 없으면 이 기기에 저장된 마지막 설정을 씀
+    async load(role) {
+      const h = decodeURIComponent(location.hash.slice(1));
+      const i = h.indexOf("~");
+      const head = i >= 0 ? h.slice(0, i) : h;
+      let part = i >= 0 ? await decode(h.slice(i + 1)) : null;
+      W.fromLink = !!part;
+      if (part) { if (!W.preview) store.set("ew-cfg:" + role, JSON.stringify(part)); }
+      else { try { part = JSON.parse(store.get("ew-cfg:" + role) || "null"); } catch (e) { part = null; } }
+      W.E = merge(DEFAULTS, part || {});
+      W.configured = !!part;
+      W.head = head;
+      W._chan();
+      return W.E;
+    },
+    use(cfg) { W.E = merge(DEFAULTS, cfg || {}); W._chan(); return W.E; },
+    _chan() {
+      const E = W.E;
+      const base = "https://ntfy.sh/" + E.id + "-" + E.channelSecret + "-";
+      W.url = { gate: base + "gate", reset: base + "reset" };
+      W.online = E.mode !== "local" && !W.preview;
+      if (!W.bc && "BroadcastChannel" in self) W.bc = new BroadcastChannel("ew-local");
+    },
+    preview: new URLSearchParams(location.search).has("preview"),
+
+    fill(t, v) { return String(t == null ? "" : t).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)); },
+    vars(extra) { const E = W.E; return Object.assign({ title: E.title, venue: E.venue, subtitle: E.subtitle }, extra || {}); },
+
+    get(k) { return store.get(W.E.id + ":" + k); },
+    set(k, v) { return store.set(W.E.id + ":" + k, v); },
+    del(k) { store.del(W.E.id + ":" + k); },
+
+    session(no) { no = +no; return W.E.sessions.find(s => no >= s.start && no < s.start + s.seats) || null; },
+    codes(s) { return Array.from({ length: s.seats }, (_, i) => String(s.start + i)); },
+
+    // 초기화 번호가 바뀌면 이 행사의 입장 기록을 지움
+    epoch(prefixes) {
+      if (W.get("epoch") === String(W.E.resetCode)) return;
+      prefixes.forEach(p => store.keys(W.E.id + ":" + p).forEach(store.del));
+      W.set("epoch", String(W.E.resetCode));
+    },
+
+    async send(kind, obj) {
+      const msg = JSON.stringify(Object.assign({ ev: W.E.id }, obj));
+      if (W.bc) W.bc.postMessage({ kind, msg });
+      if (W.preview) return true;
+      if (!W.online) return !!W.bc;
+      try { const r = await fetch(W.url[kind], { method: "POST", body: msg }); return r.ok; }
+      catch (e) { return false; }
+    },
+    listen(kind, fn, onState) {
+      const ok = m => { try { const d = JSON.parse(m); return !d.ev || d.ev === W.E.id; } catch (e) { return false; } };
+      if (W.bc) W.bc.addEventListener("message", e => { if (e.data && e.data.kind === kind && ok(e.data.msg)) fn(e.data.msg); });
+      if (W.preview) return;
+      if (!W.online) { onState && onState("local"); return; }
+      const es = new EventSource(W.url[kind] + "/sse");
+      es.onopen = () => onState && onState("on");
+      es.onerror = () => onState && onState("retry");
+      es.onmessage = e => { try { const m = JSON.parse(e.data); if (m.event === "message" && ok(m.message)) fn(m.message); } catch (err) {} };
+    },
+    async recent(kind) {
+      if (!W.online) return [];
+      try {
+        const r = await fetch(W.url[kind] + "/json?poll=1&since=24h", { cache: "no-store" });
+        return (await r.text()).split("\n").filter(Boolean).map(l => { try { return JSON.parse(l); } catch (e) { return null; } })
+          .filter(m => m && m.event === "message").map(m => m.message);
+      } catch (e) { return []; }
+    },
+
+    sleep: ms => new Promise(r => setTimeout(r, ms)),
+    fit(stage, w, h) {
+      stage.style.width = w + "px"; stage.style.height = h + "px";
+      const f = () => { const s = Math.min(innerWidth / w, innerHeight / h); stage.style.transform = `translate(-50%,-50%) scale(${s})`; };
+      addEventListener("resize", f); f();
+    },
+    async type(el, parts, speed, alive) {
+      el.innerHTML = "";
+      for (const [str, isName] of parts) {
+        const span = document.createElement("span"); if (isName) span.className = "name";
+        const caret = document.createElement("span"); caret.className = "caret";
+        el.append(span, caret);
+        for (const ch of str) {
+          if (alive && !alive()) return false;
+          span.textContent += ch;
+          await W.sleep(ch === "\n" ? speed * 9 : (",.!?".includes(ch) ? speed * 5 : speed));
+        }
+        caret.remove();
+      }
+      const c = document.createElement("span"); c.className = "caret"; el.appendChild(c);
+      return true;
+    },
+    parts(tpl, name, extra) {
+      const t = W.fill(tpl, W.vars(Object.assign({}, extra, { name: "\u0000" })));
+      const out = []; t.split("\u0000").forEach((s, i, a) => { if (s) out.push([s, 0]); if (i < a.length - 1) out.push([name, 1]); });
+      return out;
+    },
+    qrSvg(text) {
+      if (!self.qrcode) return "";
+      const q = qrcode(0, "L"); q.addData(text); q.make();
+      return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    },
+    rand(n) { const a = "abcdefghjkmnpqrstuvwxyz23456789"; let s = ""; const r = crypto.getRandomValues(new Uint8Array(n)); r.forEach(x => s += a[x % a.length]); return s; }
+  };
+  window.EW = W;
+})();

@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>관객 입장 시스템 세팅</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0d1014);--panel:light-dark(#ffffff,#151a20);--ink:light-dark(#151a21,#e7ebf0);--sub:light-dark(#5d6672,#93a0ae);
+  --line:light-dark(#dde1e6,#262e38);--ac:#2c00ff;--ac2:light-dark(#2c00ff,#8f7dff);--ok:light-dark(#137a4b,#4cc38a);--warn:light-dark(#b3261e,#ff8a80);
+  --sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--ac);color:#fff}
+.top .in{max-width:1440px;margin:0 auto;padding:18px 20px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+.top h1{margin:0;font-size:22px;font-weight:700}
+.top p{margin:0;font-size:14px;opacity:.85}
+.nav{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.nav .in{max-width:1440px;margin:0 auto;padding:0 12px;display:flex;overflow-x:auto;gap:2px}
+.nav a{flex:none;padding:12px 12px;color:var(--sub);text-decoration:none;font-size:14px;font-weight:500;border-bottom:2px solid transparent}
+.nav a:hover,.nav a:focus-visible{color:var(--ink);border-color:var(--ac2);outline:0}
+</style>
+<header class="top"><div class="in">
+  <h1>관객 입장 시스템 세팅</h1>
+  <p>체크인 → 모바일 입장권 → 환영 화면. 이 화면에서 바꾼 내용은 이 컴퓨터에 자동 저장됩니다.</p>
+</div></header>
+<div id="demoBar" hidden style="background:#bef83c;color:#0f1417">
+  <div style="max-width:1440px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center">
+    <strong>시연 중입니다 · 예시 행사와 가상의 명단이 들어 있어요</strong>
+    <span style="font-size:14px">① 환영 화면 열기 → 클릭 &nbsp; ② 티켓 데스크 열기 → 관객 누르기 → "이 입장권을 이 기기에서 열어 보기" &nbsp; ③ 입장하기 → 5초 뒤 ①번 탭 확인</span>
+    <span style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto">
+      <a class="btn pri" id="dWide" target="_blank" rel="noopener">① 환영 화면</a>
+      <a class="btn pri" id="dDesk" target="_blank" rel="noopener">② 티켓 데스크</a>
+      <button id="dReset">시연 처음부터</button>
+      <a class="btn" href="./">내 행사 세팅으로</a>
+    </span>
+  </div>
+</div>
+<nav class="nav" aria-label="섹션"><div class="in">
+  <a href="#s-event">행사</a><a href="#s-sessions">회차</a><a href="#s-ticket">입장권</a><a href="#s-wide">환영 화면</a><a href="#s-second">두 번째 화면</a><a href="#s-roster">명단</a><a href="#s-run">실행</a><a href="#s-file">설정 파일</a>
+</div></nav>
+
+<style>
+.grid{max-width:1440px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:1040px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pv{position:sticky;top:64px;align-self:start}}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;scroll-margin-top:60px}
+section.card h2{margin:0 0 4px;font-size:18px}
+section.card>p.d{margin:0 0 16px;color:var(--sub);font-size:14px}
+.f{display:grid;gap:6px;margin-bottom:14px}
+.f label,.lbl{font-size:13px;font-weight:600}
+.f small{color:var(--sub);font-size:12.5px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 14px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;width:100%}
+textarea{min-height:84px;resize:vertical;line-height:1.5}
+input[type=color]{padding:2px;height:44px;width:56px;flex:none}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac);flex:none}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;margin-bottom:14px}
+button,.btn{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.pri,button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.danger{color:var(--warn);border-color:currentColor}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{font-family:var(--mono);font-size:12px;color:var(--sub)}
+.sess{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) 84px 76px 44px;gap:8px;align-items:center;margin-bottom:8px}
+.sess.h{font-size:12px;color:var(--sub);font-weight:600;margin-bottom:4px}
+.sess button{padding:0;min-height:44px}
+@media(max-width:560px){.sess{grid-template-columns:1fr 1fr}.sess.h{display:none}.sess input:nth-child(2){grid-column:span 1}}
+.themes{display:grid;gap:8px;margin-bottom:14px}
+.theme{display:flex;gap:8px;align-items:center}
+.theme .sw{flex:1;height:44px;border-radius:9px;display:flex;align-items:center;padding:0 12px;font-weight:700;font-size:14px;border:1px solid var(--line)}
+.note{font-size:13px;color:var(--sub);background:var(--bg);border-radius:9px;padding:10px 12px;margin:0 0 14px}
+.warnbox{font-size:13.5px;color:var(--warn);border:1px solid currentColor;border-radius:9px;padding:10px 12px;margin:0 0 14px}
+</style>
+
+<main class="grid">
+<div>
+
+<section class="card" id="s-event">
+  <h2>행사</h2>
+  <p class="d">입장권 맨 위, 환영 화면의 대기 타이틀에 쓰입니다.</p>
+  <div class="f"><label for="f-title">행사 이름</label><input id="f-title" data-k="title"></div>
+  <div class="two">
+    <div class="f"><label for="f-subtitle">부제 · 주최 <small>(선택)</small></label><input id="f-subtitle" data-k="subtitle"></div>
+    <div class="f"><label for="f-venue">장소</label><input id="f-venue" data-k="venue"></div>
+  </div>
+  <div class="f"><label for="f-mode">연결 방식</label>
+    <select id="f-mode" data-k="mode">
+      <option value="online">실제 행사 — 관객 휴대폰에서 극장 화면으로</option>
+      <option value="local">리허설 — 이 컴퓨터 같은 브라우저 탭끼리만</option>
+    </select>
+    <small>리허설로 두면 인터넷 신호를 쓰지 않습니다. 본 행사 전에 꼭 "실제 행사"로 바꾸고 링크를 다시 받으세요.</small>
+  </div>
+  <p class="tag" id="chanInfo"></p>
+</section>
+
+<section class="card" id="s-sessions">
+  <h2>회차</h2>
+  <p class="d">회차마다 번호 묶음이 따로 있습니다. 첫 번호부터 자리 수만큼 번호가 만들어지고, 관객 번호가 곧 "N번째 손님"이 됩니다.</p>
+  <div class="sess h"><span>이름</span><span>일시</span><span>첫 번호</span><span>자리 수</span><span></span></div>
+  <div id="sessions"></div>
+  <button id="addSess">+ 회차 추가</button>
+</section>
+
+<section class="card" id="s-ticket">
+  <h2>모바일 입장권</h2>
+  <p class="d">관객이 QR을 찍으면 열리는 화면입니다. {title} {no} {venue} 를 쓰면 행사 이름·번호·장소로 바뀝니다.</p>
+  <div class="row" style="margin-bottom:14px"><input type="color" id="f-brand" data-k="colors.brand" aria-label="입장권 색"><span class="lbl">입장권 색 (머리띠·버튼)</span></div>
+  <div class="two">
+    <div class="f"><label for="t-hello">인사 (아래에 "○○○ 님")</label><input id="t-hello" data-k="ticket.hello"></div>
+    <div class="f"><label for="t-button">입장 버튼</label><input id="t-button" data-k="ticket.button"></div>
+  </div>
+  <div class="f"><label for="t-lead">번호 아래 문장</label><textarea id="t-lead" data-k="ticket.lead"></textarea></div>
+  <div class="f"><label for="t-go">버튼 위 안내</label><textarea id="t-go" data-k="ticket.go"></textarea></div>
+  <div class="two">
+    <div class="f"><label for="t-done">누른 뒤 버튼 글자</label><input id="t-done" data-k="ticket.done"></div>
+    <div class="f"><label for="t-after">누른 뒤 아래 문장</label><input id="t-after" data-k="ticket.after"></div>
+  </div>
+  <div class="f"><label for="t-foot">맨 아래 작은 글씨</label><input id="t-foot" data-k="ticket.foot"></div>
+  <div class="f"><label for="t-ask">명단에 없는 관객(현장·일행)에게 이름 묻는 문장</label><textarea id="t-ask" data-k="ticket.askName"></textarea></div>
+  <div class="f"><label for="t-delay">입장 버튼 → 화면에 이름이 뜨기까지 (초)</label><input id="t-delay" type="number" min="0" max="60" step="0.5" data-k="timing.entryDelay"><small>관객이 문을 지나 화면 앞에 설 시간입니다.</small></div>
+</section>
+
+<section class="card" id="s-wide">
+  <h2>넓은 환영 화면</h2>
+  <p class="d">관객이 입장하면 이름이 한 글자씩 크게 써지는 화면입니다. {name} 자리에 이름이 들어갑니다.</p>
+  <div class="f"><label for="w-text">환영 문장</label><textarea id="w-text" data-k="wide.text"></textarea></div>
+  <div class="lbl" style="margin-bottom:6px">화면 비율</div>
+  <div class="row" style="margin-bottom:8px" id="ratio">
+    <button data-w="3840" data-h="1080">32:9</button><button data-w="2560" data-h="1080">21:9</button><button data-w="1920" data-h="1080">16:9</button><button data-w="1440" data-h="1080">4:3</button>
+  </div>
+  <div class="two">
+    <div class="f"><label for="w-w">가로 (px)</label><input id="w-w" type="number" min="320" data-k="wide.width"></div>
+    <div class="f"><label for="w-h">세로 (px)</label><input id="w-h" type="number" min="240" data-k="wide.height"></div>
+    <div class="f"><label for="w-fs">글자 크기</label><input id="w-fs" type="number" min="20" max="400" data-k="wide.fontSize"></div>
+    <div class="f"><label for="w-hold">이름이 머무는 시간 (초)</label><input id="w-hold" type="number" min="2" max="120" step="0.5" data-k="timing.wideHold"></div>
+  </div>
+  <div class="lbl" style="margin-bottom:6px">사람이 바뀔 때마다 돌아가는 색 — 바탕 · 글씨 · 이름</div>
+  <div class="themes" id="themes"></div>
+  <h3 style="font-size:15px;margin:18px 0 8px">아무도 입장하지 않을 때</h3>
+  <p class="note">순서: 행사 타이틀 → 지금까지 입장한 사람 환영사 다시 보기 → 아래 글 → 처음으로. 누가 입장하면 어디서든 멈추고 그 사람을 맞이합니다.</p>
+  <div class="row" style="margin-bottom:14px">
+    <input type="color" data-k="colors.idleBg" aria-label="대기 바탕색"><input type="color" data-k="colors.idleText" aria-label="대기 글씨색"><span class="lbl">대기 화면 바탕 · 글씨</span>
+  </div>
+  <div class="two">
+    <div class="f"><label for="i-ts">타이틀 보여주는 시간 (초)</label><input id="i-ts" type="number" min="5" max="600" data-k="idle.titleSeconds"></div>
+    <div class="f"><label for="i-rs">다시 보기 한 사람당 (초)</label><input id="i-rs" type="number" min="2" max="60" data-k="idle.replaySeconds"></div>
+  </div>
+  <label class="chk"><input type="checkbox" data-k="idle.replay"> 입장한 사람 환영사 다시 보기</label>
+  <div class="f"><label for="i-verses">타이핑되는 글 <small>— 빈 줄로 장면을 나눕니다. 비우면 건너뜀</small></label><textarea id="i-verses" data-k="idle.verses" data-t="verses" style="min-height:120px"></textarea></div>
+  <div class="f"><label for="i-page">직접 만든 대기 영상 페이지 <small>(선택)</small></label><input id="i-page" data-k="idle.page" placeholder="예: intro.html"><small>이 폴더에 함께 올린 HTML 파일 이름을 쓰면 타이틀 대신 그 페이지가 나옵니다.</small></div>
+</section>
+
+<section class="card" id="s-second">
+  <h2>두 번째 화면 <span class="tag">선택</span></h2>
+  <p class="d">입장한 관객에게 말을 거는 보조 화면입니다. 쓰지 않으면 열지 않으면 됩니다.</p>
+  <div class="f"><label for="s-greet">입장한 관객에게 ({name} = 이름)</label><textarea id="s-greet" data-k="second.greet" style="min-height:110px"></textarea></div>
+  <div class="f"><label for="s-idle">아무도 없을 때 반복하는 말</label><textarea id="s-idle" data-k="second.idle" style="min-height:110px"></textarea></div>
+  <div class="two">
+    <div class="f"><label for="s-qr">QR 링크 <small>(설문 등, 비우면 없음)</small></label><input id="s-qr" type="url" data-k="second.qrUrl" placeholder="https://"></div>
+    <div class="f"><label for="s-cap">QR 아래 문구</label><input id="s-cap" data-k="second.qrCaption"></div>
+    <div class="f"><label for="s-w">가로 (px)</label><input id="s-w" type="number" data-k="second.width"></div>
+    <div class="f"><label for="s-h">세로 (px)</label><input id="s-h" type="number" data-k="second.height"></div>
+    <div class="f"><label for="s-hold">인사가 머무는 시간 (초)</label><input id="s-hold" type="number" min="2" max="120" data-k="timing.secondHold"></div>
+  </div>
+  <div class="row"><input type="color" data-k="colors.second.bg" aria-label="바탕"><input type="color" data-k="colors.second.text" aria-label="글씨"><input type="color" data-k="colors.second.accent" aria-label="강조"><span class="lbl">바탕 · 글씨 · 이름과 QR 문구</span></div>
+</section>
+
+<section class="card" id="s-roster">
+  <h2>명단</h2>
+  <p class="d">한 줄에 한 명. "101 홍길동"처럼 번호를 붙이거나, 이름만 쓰면 첫 회차 첫 번호부터 차례로 채웁니다. 엑셀에서 번호·이름 두 칸을 복사해 붙여도 됩니다.</p>
+  <p class="note">명단은 이 컴퓨터와 티켓 데스크 링크 안에만 있습니다. 인터넷 서버에는 올라가지 않아요. 명단에 없는 번호는 "현장 관객"이 되고, 관객이 입장권에서 이름을 직접 씁니다.</p>
+  <div class="f"><label for="roster">명단</label><textarea id="roster" style="min-height:180px;font-family:var(--mono);font-size:14px" spellcheck="false"></textarea></div>
+  <div class="row"><span class="tag" id="rosterSum"></span><button class="danger" id="rosterClear">명단 지우기</button></div>
+</section>
+
+<style>
+.runs{display:grid;gap:12px}
+.run{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.run h3{margin:0;font-size:15px}
+.run p{margin:0;font-size:13.5px;color:var(--sub)}
+.qrwrap{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.qr{width:200px;background:#fff;padding:10px;border-radius:10px;line-height:0;flex:none}
+.qr svg{width:100%;height:auto}
+ol.check{margin:0;padding-left:20px;font-size:14px}
+ol.check li{margin-bottom:4px}
+</style>
+<section class="card" id="s-run">
+  <h2>실행</h2>
+  <p class="d">설정이 끝나면 아래 링크로 각 기기를 엽니다. 설정을 바꾸면 링크도 바뀌니, 바꾼 뒤에는 다시 열어 주세요.</p>
+  <div id="hostWarn" class="warnbox" hidden>지금 이 화면이 컴퓨터 파일로 열려 있어요. 관객 휴대폰이 입장권을 열려면 이 폴더를 인터넷 주소(예: GitHub Pages)에 올린 뒤, 그 주소에서 대시보드를 다시 열어야 합니다.</div>
+  <div id="modeWarn" class="warnbox" hidden>지금은 리허설 모드입니다. 같은 컴퓨터 같은 브라우저의 탭끼리만 신호가 갑니다.</div>
+  <div class="runs">
+    <div class="run">
+      <h3>① 넓은 환영 화면 — 프로젝터 컴퓨터</h3>
+      <p>프로젝터에 연결된 컴퓨터의 크롬에서 열고, 화면을 한 번 클릭하면 전체화면으로 시작합니다.</p>
+      <div class="row"><a class="btn pri" id="openWide" target="_blank" rel="noopener">열기</a><button data-copy="wide">링크 복사</button></div>
+    </div>
+    <div class="run">
+      <h3>② 두 번째 화면 — 선택</h3>
+      <p>같은 컴퓨터의 다른 창이나 다른 컴퓨터에서 엽니다.</p>
+      <div class="row"><a class="btn pri" id="openSecond" target="_blank" rel="noopener">열기</a><button data-copy="second">링크 복사</button></div>
+    </div>
+    <div class="run">
+      <h3>③ 티켓 데스크 — 스태프 휴대폰</h3>
+      <p>스태프 휴대폰 카메라로 이 QR을 찍거나, 링크를 메신저로 보내 휴대폰에서 엽니다. 명단이 함께 들어갑니다.</p>
+      <div class="qrwrap"><div class="qr" id="deskQr"></div>
+        <div class="row" style="flex-direction:column;align-items:stretch"><a class="btn pri" id="openDesk" target="_blank" rel="noopener">이 컴퓨터에서 열기</a><button data-copy="desk">링크 복사</button>
+        <label class="chk" style="margin:0"><input type="checkbox" id="withRoster" checked> 명단 포함</label><span class="tag" id="deskLen"></span></div></div>
+    </div>
+  </div>
+  <h3 style="font-size:15px;margin:20px 0 8px">리허설 순서</h3>
+  <ol class="check">
+    <li>① 환영 화면과 ② 두 번째 화면을 열고 한 번씩 클릭해 둡니다.</li>
+    <li>③ 데스크를 스태프 휴대폰에서 열고, 아무 관객이나 눌러 QR을 띄웁니다.</li>
+    <li>다른 휴대폰으로 QR을 찍어 입장권을 열고 입장 버튼을 누릅니다.</li>
+    <li>정해 둔 시간 뒤 두 화면에 이름이 뜨는지 확인합니다. 화면 오른쪽 아래가 "● 연결됨"이어야 합니다.</li>
+    <li>데스크에서 그 관객을 다시 눌러 입장을 취소해 봅니다.</li>
+    <li>끝나면 아래 "입장 기록 초기화"를 누르고, 세 링크를 다시 열어 본 행사를 시작합니다.</li>
+  </ol>
+  <div class="row" style="margin-top:14px"><button id="resetBtn">입장 기록 초기화</button><span class="tag" id="resetInfo"></span></div>
+</section>
+
+<section class="card" id="s-file">
+  <h2>설정 파일</h2>
+  <p class="d">설정을 파일로 저장해 두면 다른 컴퓨터나 다음 담당자가 그대로 불러올 수 있습니다.</p>
+  <label class="chk"><input type="checkbox" id="exRoster"> 파일에 명단도 넣기</label>
+  <div class="row"><button id="exportBtn">설정 파일 저장</button><label class="btn" for="importIn">설정 파일 불러오기</label><input id="importIn" type="file" accept=".json,application/json" hidden>
+    <button class="danger" id="newBtn">새 행사로 처음부터</button></div>
+  <p class="tag" id="fileMsg" style="margin-top:10px"></p>
+</section>
+</div>
+
+<style>
+.pv{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.pvtabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.pvtabs button[aria-selected=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.phone{width:min(100%,340px);aspect-ratio:9/18;margin:0 auto;border:10px solid #111;border-radius:34px;overflow:hidden;background:#fff}
+.phone iframe,.screen iframe{width:100%;height:100%;border:0;display:block}
+.screen{width:100%;background:#000;border-radius:6px;overflow:hidden}
+.pvname{display:flex;gap:8px;align-items:center;margin-top:12px}
+.pvname input{max-width:180px}
+</style>
+<aside class="pv" aria-label="미리보기">
+  <div class="pvtabs" role="tablist">
+    <button role="tab" aria-selected="true" data-pv="ticket">입장권</button>
+    <button role="tab" aria-selected="false" data-pv="wide">넓은 환영 화면</button>
+    <button role="tab" aria-selected="false" data-pv="second">두 번째 화면</button>
+  </div>
+  <div data-pane="ticket"><div class="phone"><iframe id="pvTicket" title="입장권 미리보기"></iframe></div></div>
+  <div data-pane="wide" hidden><div class="screen" id="wideBox"><iframe id="pvWide" title="환영 화면 미리보기"></iframe></div><p class="tag" style="margin-top:8px">미리보기는 입장 장면을 반복합니다. 실제 화면은 대기 순환이 함께 돕니다.</p></div>
+  <div data-pane="second" hidden><div class="screen" id="secondBox"><iframe id="pvSecond" title="두 번째 화면 미리보기"></iframe></div></div>
+  <div class="pvname"><label class="lbl" for="pvName">미리보기 이름</label><input id="pvName" value="홍길동"></div>
+</aside>
+</main>
+
+<script src="lib/qrcode.js"></script>
+<script src="common.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const DEMO = location.hash === "#demo";
+const KEY = DEMO ? "ew-dashboard-demo" : "ew-dashboard";
+function sample(){
+  const c = EW.clone(EW.DEFAULTS);
+  Object.assign(c, { id: "demo-" + EW.rand(6), channelSecret: EW.rand(16), mode: "local",
+    title: "봄밤 낭독회", subtitle: "시연용 예시 행사", venue: "어느 소극장",
+    sessions: [{ label: "1회차", time: "4.12 (토) 19:30", start: 101, seats: 12 }, { label: "2회차", time: "4.13 (일) 15:00", start: 201, seats: 12 }],
+    roster: { "101": "홍길동", "102": "김철수", "103": "이영희", "104": "박하늘", "201": "정다온", "202": "한바다" } });
+  c.idle.titleSeconds = 12; c.idle.replaySeconds = 6;
+  return c;
+}
+let cfg, links = {}, pvN = 0, timer = 0;
+
+function fresh(){ const c = EW.clone(EW.DEFAULTS); c.id = "ev-" + EW.rand(6); c.channelSecret = EW.rand(16); return c; }
+function load(){
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s) return EW.merge(EW.DEFAULTS, s); } catch(e) {}
+  return DEMO ? sample() : fresh();
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch(e) {} }
+const getP = (o, p) => p.split(".").reduce((a, k) => a == null ? a : a[k], o);
+function setP(o, p, v){ const ks = p.split("."), last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; }
+
+// ---- 폼 ↔ 설정
+function bindAll(){
+  document.querySelectorAll("[data-k]").forEach(el => {
+    const v = getP(cfg, el.dataset.k);
+    if(el.type === "checkbox") el.checked = !!v;
+    else if(el.dataset.t === "verses") el.value = (v || []).join("\n\n");
+    else el.value = v == null ? "" : v;
+  });
+  renderSessions(); renderThemes(); renderRosterBox();
+}
+document.addEventListener("input", e => {
+  const el = e.target; if(!el.dataset || !el.dataset.k) return;
+  let v = el.type === "checkbox" ? el.checked : el.value;
+  if(el.type === "number") v = el.value === "" ? 0 : +el.value;
+  if(el.dataset.t === "verses") v = el.value.split(/\n\s*\n/).map(s => s.replace(/^\n+|\n+$/g, "")).filter(Boolean);
+  setP(cfg, el.dataset.k, v);
+  if(el.dataset.k.startsWith("colors.themes")) paintThemes();
+  changed();
+});
+
+function renderSessions(){
+  const box = $("sessions"); box.innerHTML = "";
+  cfg.sessions.forEach((s, i) => {
+    const r = document.createElement("div"); r.className = "sess";
+    r.innerHTML = `<input aria-label="회차 이름" data-f="label"><input aria-label="일시" data-f="time" placeholder="3.14 (토) 15:00"><input aria-label="첫 번호" type="number" min="1" data-f="start"><input aria-label="자리 수" type="number" min="1" max="999" data-f="seats"><button aria-label="회차 삭제" title="삭제">✕</button>`;
+    r.querySelectorAll("input").forEach(inp => {
+      inp.value = s[inp.dataset.f];
+      inp.oninput = () => { s[inp.dataset.f] = inp.type === "number" ? (+inp.value || 0) : inp.value; changed(); };
+    });
+    r.querySelector("button").onclick = () => { if(cfg.sessions.length > 1){ cfg.sessions.splice(i, 1); renderSessions(); changed(); } };
+    box.appendChild(r);
+  });
+}
+$("addSess").onclick = () => {
+  const n = cfg.sessions.length + 1, last = cfg.sessions[cfg.sessions.length - 1];
+  cfg.sessions.push({ label: n + "회차", time: "", start: n * 100 + 1, seats: last ? last.seats : 30 });
+  renderSessions(); changed();
+};
+
+function renderThemes(){
+  const box = $("themes"); box.innerHTML = "";
+  cfg.colors.themes.forEach((t, i) => {
+    const r = document.createElement("div"); r.className = "theme";
+    r.innerHTML = [0,1,2].map(j => `<input type="color" data-k="colors.themes.${i}.${j}" value="${t[j]}" aria-label="${i+1}번 색 ${["바탕","글씨","이름"][j]}">`).join("") + `<div class="sw"></div>`;
+    box.appendChild(r);
+  });
+  paintThemes();
+}
+function paintThemes(){
+  document.querySelectorAll("#themes .theme").forEach((r, i) => {
+    const t = cfg.colors.themes[i], sw = r.querySelector(".sw");
+    sw.style.background = t[0]; sw.style.color = t[1];
+    sw.innerHTML = '환영합니다, <span></span> 님'; const s = sw.querySelector("span"); s.textContent = $("pvName").value || "홍길동"; s.style.color = t[2];
+  });
+}
+document.querySelectorAll("#ratio button").forEach(b => b.onclick = () => {
+  cfg.wide.width = +b.dataset.w; cfg.wide.height = +b.dataset.h;
+  cfg.wide.fontSize = Math.round(150 * Math.min(1, cfg.wide.width / 3840 * 2.2));
+  bindAll(); changed();
+});
+
+// ---- 명단
+function parseRoster(txt){
+  const out = {}, free = cfg.sessions.flatMap(EW.codes);
+  txt.split("\n").map(l => l.trim()).filter(Boolean).forEach(l => {
+    const m = l.match(/^(\d{1,4})[\s,\t.:]+(.+)$/);
+    if(m) out[m[1]] = m[2].trim();
+    else { const c = free.find(c => !out[c]); if(c) out[c] = l; }
+  });
+  return out;
+}
+function renderRosterBox(){
+  $("roster").value = Object.keys(cfg.roster).sort((a, b) => a - b).map(k => k + " " + cfg.roster[k]).join("\n");
+  rosterSum();
+}
+function rosterSum(){
+  EW.use(cfg);
+  const parts = cfg.sessions.map(s => s.label + " " + EW.codes(s).filter(c => cfg.roster[c]).length + "명");
+  const outside = Object.keys(cfg.roster).filter(c => !EW.session(c)).length;
+  $("rosterSum").textContent = parts.join(" · ") + (outside ? ` · 회차 번호 밖 ${outside}명(확인 필요)` : "");
+}
+$("roster").addEventListener("change", () => { cfg.roster = parseRoster($("roster").value); renderRosterBox(); changed(); });
+$("roster").addEventListener("input", () => { cfg.roster = parseRoster($("roster").value); rosterSum(); changed(); });
+$("rosterClear").onclick = () => { cfg.roster = {}; renderRosterBox(); changed(); };
+
+// ---- 링크 만들기
+const pick = (o, ks) => Object.fromEntries(ks.filter(k => k in o).map(k => [k, EW.clone(o[k])]));
+const here = f => new URL(f, location.href).href.split("#")[0].split("?")[0];
+async function build(){
+  EW.use(cfg);
+  const screenCfg = EW.diff(EW.DEFAULTS, pick(cfg, ["id","channelSecret","mode","title","subtitle","venue","wide","second","idle","timing","colors"])) || {};
+  const code = "#~" + await EW.encode(screenCfg);
+  links.wide = here("welcome.html") + code;
+  links.second = here("screen2.html") + code;
+  const deskPart = pick(cfg, ["id","channelSecret","mode","resetCode","ticketUrl","title","venue","sessions","ticket"]);
+  deskPart.colors = { brand: cfg.colors.brand }; deskPart.timing = { entryDelay: cfg.timing.entryDelay };
+  if($("withRoster").checked) deskPart.roster = cfg.roster;
+  links.desk = here("desk.html") + "#~" + await EW.encode(EW.diff(EW.DEFAULTS, deskPart) || {});
+  $("openWide").href = links.wide; $("openSecond").href = links.second; $("openDesk").href = links.desk;
+  if(DEMO){ $("dWide").href = links.wide; $("dDesk").href = links.desk; }
+  $("deskQr").innerHTML = EW.qrSvg(links.desk);
+  $("deskLen").textContent = links.desk.length > 1100 ? "QR이 촘촘해요. 잘 안 찍히면 링크를 메신저로 보내세요." : "";
+  $("hostWarn").hidden = location.protocol !== "file:";
+  $("modeWarn").hidden = cfg.mode !== "local";
+  $("chanInfo").textContent = "행사 코드 " + cfg.id + " · 신호 채널 비밀값 " + cfg.channelSecret.slice(0, 4) + "…";
+  $("resetInfo").textContent = "현재 기록 번호 " + cfg.resetCode;
+}
+async function previews(){
+  const name = $("pvName").value.trim() || "홍길동", v = ++pvN;
+  const s = cfg.sessions[0] || {};
+  const tPart = EW.diff(EW.DEFAULTS, pick(cfg, ["id","title","venue","ticket"])) || {};
+  tPart.colors = { brand: cfg.colors.brand }; tPart.id = "preview"; tPart.name = name; tPart.session = { label: s.label || "", time: s.time || "" };
+  $("pvTicket").src = `ticket.html?preview&v=${v}#${s.start || 101}~` + await EW.encode(tPart);
+  const sc = links.wide.split("#")[1];
+  $("pvWide").src = `welcome.html?preview&v=${v}&name=${encodeURIComponent(name)}#` + sc;
+  $("pvSecond").src = `screen2.html?preview&v=${v}&name=${encodeURIComponent(name)}#` + sc;
+  $("wideBox").style.aspectRatio = cfg.wide.width + "/" + cfg.wide.height;
+  $("secondBox").style.aspectRatio = cfg.second.width + "/" + cfg.second.height;
+}
+function changed(){ save(); clearTimeout(timer); timer = setTimeout(async () => { await build(); previews(); }, 600); }
+$("withRoster").onchange = build;
+$("pvName").oninput = () => { paintThemes(); changed(); };
+
+document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText(links[b.dataset.copy]); b.textContent = "복사됨"; }
+  catch(e) { b.textContent = "복사 실패 — 열기 버튼을 길게 눌러 복사"; }
+  setTimeout(() => b.textContent = "링크 복사", 2000);
+});
+document.querySelectorAll("[data-pv]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-pv]").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("[data-pane]").forEach(p => p.hidden = p.dataset.pane !== b.dataset.pv);
+});
+
+$("resetBtn").onclick = () => {
+  cfg.resetCode = String((parseInt(cfg.resetCode, 10) || 0) + 1);
+  changed(); $("resetInfo").textContent = "초기화했어요. 세 링크를 다시 열어 주세요.";
+};
+
+// ---- 설정 파일
+$("exportBtn").onclick = () => {
+  const out = EW.clone(cfg); if(!$("exRoster").checked) out.roster = {};
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
+  a.download = (cfg.title || "행사").replace(/[\\/:*?"<>|\s]+/g, "_") + "_입장설정.json";
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  $("fileMsg").textContent = "저장했어요" + ($("exRoster").checked ? " (명단 포함 — 파일 관리에 주의하세요)" : " (명단 제외)");
+};
+$("importIn").onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try { cfg = EW.merge(EW.DEFAULTS, JSON.parse(await f.text())); if(!cfg.channelSecret) cfg.channelSecret = EW.rand(16); bindAll(); changed(); $("fileMsg").textContent = f.name + " 을 불러왔어요."; }
+  catch(err) { $("fileMsg").textContent = "이 파일은 읽을 수 없어요. 대시보드에서 저장한 .json 파일인지 확인해 주세요."; }
+  e.target.value = "";
+};
+let armed = 0;
+$("newBtn").onclick = () => {
+  if(Date.now() - armed > 4000){ armed = Date.now(); $("newBtn").textContent = "한 번 더 누르면 모두 지워집니다"; setTimeout(() => $("newBtn").textContent = "새 행사로 처음부터", 4000); return; }
+  cfg = fresh(); bindAll(); changed(); $("newBtn").textContent = "새 행사로 처음부터"; $("fileMsg").textContent = "새 행사 코드와 신호 채널을 만들었어요.";
+};
+
+if(DEMO){
+  $("demoBar").hidden = false; document.title = "시연 · " + document.title;
+  // 섹션 이동이 주소의 #demo를 지우지 않게
+  document.querySelectorAll(".nav a").forEach(a => a.onclick = e => { e.preventDefault(); document.querySelector(a.getAttribute("href")).scrollIntoView({ behavior: "smooth" }); });
+  $("dReset").onclick = () => { cfg = sample(); bindAll(); changed(); };
+} else {
+  const p = document.createElement("a"); p.href = "#demo"; p.textContent = "시연해 보기"; p.className = "btn"; p.style.cssText = "background:#fff;color:#2c00ff;border:0";
+  p.onclick = e => { e.preventDefault(); location.hash = "demo"; location.reload(); };
+  document.querySelector(".top .in").appendChild(p);
+}
+cfg = load(); save(); EW.use(cfg); bindAll();
+build().then(previews);
+}
+</script>
+</body>
+</html>
