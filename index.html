@@ -200,7 +200,7 @@ ol.check li{margin-bottom:4px}
       <p>스태프 휴대폰 카메라로 이 QR을 찍거나, 링크를 메신저로 보내 휴대폰에서 엽니다. 명단이 함께 들어갑니다.</p>
       <div class="qrwrap"><div class="qr" id="deskQr"></div>
         <div class="row" style="flex-direction:column;align-items:stretch"><a class="btn pri" id="openDesk" target="_blank" rel="noopener">이 컴퓨터에서 열기</a><button data-copy="desk">링크 복사</button>
-        <label class="chk" style="margin:0"><input type="checkbox" id="withRoster" checked> 명단 포함</label><span class="tag" id="deskLen"></span></div></div>
+        <span class="tag" id="deskLen"></span></div></div>
     </div>
     <div class="run">
       <h3>② 관객 입장권 — 관객 휴대폰</h3>
@@ -227,7 +227,7 @@ ol.check li{margin-bottom:4px}
 <section class="card" id="s-file">
   <h2>설정 파일</h2>
   <p class="d">설정을 파일로 저장해 두면 다른 컴퓨터나 다음 담당자가 그대로 불러올 수 있습니다.</p>
-  <label class="chk"><input type="checkbox" id="exRoster"> 파일에 명단도 넣기</label>
+  <p class="note">설정 파일에는 회차별 명단까지 모두 들어갑니다. 관객 이름이 담긴 파일이니 행사가 끝나면 지우거나 안전한 곳에 두세요.</p>
   <div class="row"><button id="exportBtn">설정 파일 저장</button><label class="btn" for="importIn">설정 파일 불러오기</label><input id="importIn" type="file" accept=".json,application/json" hidden>
     <button class="danger" id="newBtn">새 행사로 처음부터</button></div>
   <p class="tag" id="fileMsg" style="margin-top:10px"></p>
@@ -468,7 +468,7 @@ async function build(){
   const deskPart = pick(cfg, ["id","channelSecret","mode","resetCode","ticketUrl","title","venue","ticket"]);
   deskPart.sessions = linkSessions();
   deskPart.colors = { brand: cfg.colors.brand }; deskPart.timing = { entryDelay: cfg.timing.entryDelay };
-  if($("withRoster").checked) deskPart.roster = rosterMap();
+  deskPart.roster = rosterMap();
   links.desk = here("desk.html") + "#~" + await EW.encode(EW.diff(EW.DEFAULTS, deskPart) || {});
   $("openWide").href = links.wide; $("openDesk").href = links.desk;
   if(DEMO){ $("dWide").href = links.wide; $("dDesk").href = links.desk; }
@@ -511,7 +511,6 @@ const ro = new ResizeObserver(es => es.forEach(en => { const f = en.target.query
 document.querySelectorAll(".phone").forEach(p => ro.observe(p));
 $("pvReload").onclick = () => previews(true);
 function changed(){ save(); clearTimeout(timer); timer = setTimeout(async () => { await build(); previews(); }, 600); }
-$("withRoster").onchange = build;
 
 
 document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
@@ -527,12 +526,12 @@ $("resetBtn").onclick = () => {
 
 // ---- 설정 파일
 $("exportBtn").onclick = () => {
-  const out = EW.clone(cfg); if(!$("exRoster").checked) out.sessions.forEach(x => x.names = []);
+  const out = EW.clone(cfg);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
   a.download = (cfg.title || "행사").replace(/[\\/:*?"<>|\s]+/g, "_") + "_입장설정.json";
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  $("fileMsg").textContent = "저장했어요" + ($("exRoster").checked ? " (명단 포함 — 파일 관리에 주의하세요)" : " (명단 제외)");
+  $("fileMsg").textContent = "저장했어요. 명단까지 들어 있어요.";
 };
 $("importIn").onchange = async e => {
   const f = e.target.files[0]; if(!f) return;
