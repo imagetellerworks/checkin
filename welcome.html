@@ -97,20 +97,30 @@ async function previewLoop(){
   const wait = async ms => { for(let t = 0; t < ms && alive(); t += 250) await EW.sleep(250); return alive(); };
   let k = 0;
   while(alive()){
-    text.classList.add("out"); showIdle(true); setTheme(0);
-    if(!await wait(3000)) return;
+    const n = (E.sampleNames && E.sampleNames.length) || 1;
+    if(k % n === 0){ text.classList.add("out"); showIdle(true); setTheme(0); if(!await wait(3000)) return; }
     showIdle(false); setTheme(k++); text.classList.remove("out");
-    if(!await EW.type(text, EW.parts(E.wide.text, E.sampleName || "홍길동"), SPEED, alive)) return;
+    const list = E.sampleNames && E.sampleNames.length ? E.sampleNames : [E.sampleName || "홍길동"];
+    if(!await EW.type(text, EW.parts(E.wide.text, list[(k - 1) % list.length]), SPEED, alive)) return;
     if(!await wait(4000)) return;
     text.classList.add("out"); if(!await wait(900)) return;
   }
 }
 function stopIdle(){ cycleRun++; verse.classList.add("out"); showIdle(false); }
 
+// ---- 데스크에 상태 보고: 지금 출력 중, 대기열, 곧 출력(입장 지연 중)
+let nowShowing = null, pending = [], repT = 0;
+function report(){
+  clearTimeout(repT);
+  repT = setTimeout(() => EW.send("status", {
+    now: nowShowing, queue: queue.map(([name, no]) => ({ name, no })), pending: pending.slice(), t: Date.now()
+  }, 1), 300);
+}
 async function play(name, no){
   if(!/^(test|demo)/.test(no)) remember(name);
   setTheme(count++); if(count > 1) await EW.sleep(700);
   stopIdle(); text.classList.remove("out");
+  nowShowing = { name, no }; report();
   await EW.type(text, EW.parts(E.wide.text, name), SPEED);
   await EW.sleep(EW.preview ? 4000 : E.timing.wideHold * 1000);
   text.classList.add("out"); await EW.sleep(900);
@@ -118,6 +128,7 @@ async function play(name, no){
 async function pump(){
   if(busy) return; busy = true;
   while(queue.length){ const [n, no] = queue.shift(); await play(n, no); }
+  nowShowing = null; report();
   busy = false; setTheme(0); count = 0; verse.classList.remove("out"); EW.preview ? previewLoop() : idleCycle();
 }
 function arrive(data){
@@ -125,7 +136,9 @@ function arrive(data){
   if(!d || !d.name) return;
   const key = d.no + ":" + d.t; if(seen.has(key)) return; seen.add(key);
   const delay = E.timing.entryDelay * 1000;
-  setTimeout(() => { queue.push([String(d.name).slice(0, 20), String(d.no || "")]); pump(); }, delay);
+  const item = { name: String(d.name).slice(0, 20), no: String(d.no || "") };
+  pending.push(item); report();
+  setTimeout(() => { pending = pending.filter(x => x !== item); queue.push([item.name, item.no]); report(); pump(); }, delay);
 }
 
 function apply(){
@@ -151,6 +164,9 @@ function apply(){
     status.textContent = st === "on" ? "● 연결됨" : st === "local" ? "● 예시 체험 · 같은 브라우저 탭과 연결" : "● 재연결 중";
     status.style.color = st === "retry" ? "#7a3a3a" : "#3a5a2a";
   });
+  // 데스크가 물어보면 답하고, 1분마다 살아 있다고 알림
+  EW.listen("status", m => { try { if(JSON.parse(m).ask) report(); } catch(e) {} });
+  report(); setInterval(report, 60000);
   if(!EW.preview) EW.onConfig("wide", cfg => {
     E = cfg; apply(); if(!busy) setTheme(0);
     status.textContent = "● 새 설정 적용됨 " + new Date().toTimeString().slice(0, 5);

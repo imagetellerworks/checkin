@@ -102,7 +102,7 @@
     _chan() {
       const E = W.E;
       const base = "https://ntfy.sh/" + E.id + "-" + E.channelSecret + "-";
-      W.url = { gate: base + "gate", reset: base + "reset", config: base + "config" };
+      W.url = { gate: base + "gate", reset: base + "reset", config: base + "config", status: base + "status" };
       W.online = E.mode !== "local" && !W.preview;
       if (!W.bc && "BroadcastChannel" in self) W.bc = new BroadcastChannel("ew-local");
     },
