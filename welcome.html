@@ -8,7 +8,7 @@
 <style>
 :root{--ui:"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
-html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
 #stage{position:absolute;left:50%;top:50%;transform-origin:center;font-family:var(--ui);overflow:hidden;
   background:var(--bgc);color:var(--fgc);transition:background-color 1s ease,color 1s ease;display:flex;align-items:center;justify-content:center;padding:0 6%}
 .msg{width:100%;margin:0;white-space:pre-wrap;text-align:center;font-weight:700;line-height:1.35;letter-spacing:-.02em;transition:opacity .9s ease;word-break:keep-all}
@@ -27,8 +27,9 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
   font-weight:500;line-height:1.5;color:var(--itx);transition:opacity .9s ease;padding:0 6%}
 #verse.out{opacity:0}
 #status{position:fixed;right:10px;bottom:8px;font:11px var(--mono);color:#555;cursor:default}
-#start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(0,0,0,.85);color:#eee;font:20px var(--ui);cursor:pointer;z-index:5;text-align:center;padding:20px}
-#start small{font-size:14px;color:#999}
+#hint{position:fixed;left:10px;bottom:8px;font:12px var(--ui);color:#777;transition:opacity 1s;z-index:5}
+#hint.off{opacity:0}
+html.idlecursor,html.idlecursor body{cursor:none}
 @media (prefers-reduced-motion:reduce){#card h1{animation:none}}
 </style>
 </head>
@@ -40,7 +41,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
   <p id="verse"></p>
 </div>
 <div id="status">● 연결 중</div>
-<div id="start">클릭하면 전체화면으로 시작합니다<small>프로젝션 화면 · T 테스트 · R 입장 기록 비우기 · F 전체화면</small></div>
+<div id="hint">전체화면: F 키 또는 화면 더블클릭 · T 테스트 · R 입장 기록 비우기</div>
 <script src="common.js"></script>
 <script>
 {
@@ -171,18 +172,22 @@ function apply(){
     E = cfg; apply(); if(!busy) setTheme(0);
     status.textContent = "● 새 설정 적용됨 " + new Date().toTimeString().slice(0, 5);
   });
-  if(EW.preview){ $("start").hidden = true; status.hidden = true; entered = []; EW.del("entered-names"); previewLoop(); }
+  if(EW.preview){ $("hint").hidden = true; status.hidden = true; entered = []; EW.del("entered-names"); previewLoop(); }
+  else idleCycle();
 })();
 
-$("start").onclick = function(){
-  this.hidden = true; idleCycle();
-  document.documentElement.requestFullscreen?.().catch(()=>{});
-};
+// 전체화면은 직접: F 키 또는 더블클릭으로 켜고 끔
+function toggleFull(){ if(document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(()=>{}); }
+addEventListener("dblclick", toggleFull);
+// 마우스를 3초 움직이지 않으면 커서와 안내를 숨김
+let idleT = 0;
+function wake(){ document.documentElement.classList.remove("idlecursor"); $("hint").classList.remove("off"); clearTimeout(idleT); idleT = setTimeout(() => { document.documentElement.classList.add("idlecursor"); $("hint").classList.add("off"); }, 3000); }
+addEventListener("mousemove", wake); wake();
 addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
   if(k === "r"){ entered = []; EW.del("entered-names"); status.textContent = "● 입장 기록 비움"; }
   if(k === "t") arrive(JSON.stringify({ name: "홍길동", no: "test", t: Date.now() + Math.random() }));
-  if(k === "f") document.documentElement.requestFullscreen?.().catch(()=>{});
+  if(k === "f") toggleFull();
 });
 }
 </script>

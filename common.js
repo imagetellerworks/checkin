@@ -21,7 +21,7 @@
       foot: "이 화면이 입장권입니다 · 행사 중 다시 열 수 있어요",
       askName: "입장권을 만들기 위해\n이름을 알려주세요."
     },
-    wide: { width: 3840, height: 1080, text: "환영합니다, {name} 님,\n오늘 함께해 주셔서 고맙습니다!", fontSize: 150 },
+    wide: { width: 1920, height: 1080, text: "환영합니다, {name} 님,\n오늘 함께해 주셔서 고맙습니다!", fontSize: 110 },
     idle: { page: "", titleSeconds: 15, replay: true, replaySeconds: 8, verses: ["오늘 이 자리에\n와 주셔서 고맙습니다."] },
     timing: { entryDelay: 5, wideHold: 16.5 },
     colors: {
