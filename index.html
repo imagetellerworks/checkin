@@ -52,8 +52,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
 .mode:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
 </style>
 <style>
-.gate{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px 16px}
-.gbox{width:100%;max-width:560px;display:grid;gap:12px}
+.gate{position:fixed;inset:0;z-index:50;background:rgba(10,12,20,.55);overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.gbox{width:100%;max-width:560px;display:grid;gap:12px;background:var(--bg);border-radius:18px;padding:28px 24px 22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.gx{position:absolute;top:10px;right:10px;width:44px;height:44px;padding:0;border:0;background:transparent;font-size:22px;color:var(--sub);cursor:pointer;border-radius:10px}
+.gx:hover{background:var(--line)}
 .gbox h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.1}
 .gbox>p{margin:0 0 6px;color:var(--sub)}
 .gbtn{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;padding:18px 20px;border-radius:14px;border:2px solid var(--line);background:var(--panel)}
@@ -67,14 +69,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
 .savest.warn{color:var(--warn);font-weight:600}
 .savest.ok{color:var(--ok)}
 </style>
-<div class="gate" id="gate" hidden><div class="gbox">
-  <h1>관객 입장 시스템</h1>
+<div class="gate" id="gate" hidden><div class="gbox" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <button class="gx" id="gX" aria-label="닫고 저장 없이 새 행사로 시작" title="닫기 — 저장 없이 새 행사로 시작">✕</button>
+  <h1 id="gTitle">관객 입장 시스템</h1>
   <p>티켓 데스크 → 관객 입장권 → 프로젝션. 작업한 내용은 내 컴퓨터의 설정 파일 하나에 저장됩니다. 먼저 파일을 정하고 시작하세요.</p>
   <button class="gbtn pri" id="gNew"><b>새 행사 만들기</b><span>저장할 파일 위치를 먼저 정하고 시작해요</span></button>
   <button class="gbtn" id="gOpen"><b>저장한 설정 파일 열기</b><span>전에 만든 행사의 .json 파일을 엽니다</span></button>
   <button class="gbtn" id="gRecent" hidden><b>최근 파일 이어서 하기</b><span></span></button>
   <button class="gbtn" id="gLocal" hidden><b>이 브라우저에 남은 작업 이어서 하기</b><span></span></button>
   <p class="gnote" id="gNote"></p>
+  <p class="gnote">닫기(✕)를 누르면 저장 파일 없이 새 행사로 시작합니다. 나중에 맨 위 "파일로 저장"으로 저장할 수 있어요.</p>
 </div></div>
 <div class="runbar" id="runBar"><div class="in">
   <div class="rb-t"><b>내 행사 실행</b><span id="rbState"></span></div>
@@ -649,6 +653,9 @@ function saveState(){
 function fileDirty(){ dirty = true; if(fileHandle){ clearTimeout(writeT); writeT = setTimeout(writeFile, 800); } saveState(); }
 addEventListener("beforeunload", e => { if(!DEMO && dirty && !fileHandle){ e.preventDefault(); e.returnValue = ""; } });
 
+const PREV = KEY + "-prev";
+const meaningful = c => c && ((c.title && c.title !== "행사 이름") || (c.sessions || []).some(x => (x.names || []).length));
+function backupLocal(){ try { const cur = JSON.parse(localStorage.getItem(KEY) || "null"); if(meaningful(cur)) localStorage.setItem(PREV, JSON.stringify(cur)); } catch(e) {} }
 function readCfg(text){ const c = upgrade(EW.merge(EW.DEFAULTS, JSON.parse(text))); if(!c.channelSecret) c.channelSecret = EW.rand(16); return c; }
 function enter(msg){
   $("gate").hidden = true; save(); bindAll(); build().then(() => previews(true));
@@ -671,7 +678,7 @@ $("importIn").onchange = async e => {
   catch(err){ $("gNote").textContent = $("fileMsg").textContent = "이 파일은 읽을 수 없어요. 이 페이지에서 저장한 .json 파일인지 확인해 주세요."; }
 };
 async function newEvent(){
-  const prev = cfg; cfg = fresh();
+  const prev = cfg; backupLocal(); cfg = fresh();
   if(FS){ fileHandle = null; if(!await pickSave()){ cfg = prev; return; } lastSaved = 0; await writeFile(); }
   else { fileHandle = null; lastSaved = 0; }
   enter(FS ? fileHandle.name + " 을 만들었어요. 바꿀 때마다 이 파일에 자동 저장됩니다." : "새 행사를 만들었어요. 바꾼 뒤에는 '파일로 저장'을 눌러 파일을 내려받으세요.");
@@ -681,7 +688,8 @@ async function showGate(){
   $("gNote").textContent = FS ? "크롬·엣지에서는 정한 파일에 자동으로 저장됩니다." : "이 브라우저는 파일 자동 저장을 지원하지 않아요. 작업 중 '파일로 저장'을 눌러 주세요(크롬·엣지에서는 자동 저장).";
   const h = FS ? await recentHandle() : null;
   $("gRecent").hidden = !h; if(h) $("gRecent").querySelector("span").textContent = h.name;
-  let local = null; try { local = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e) {}
+  let local = null; try { local = JSON.parse(localStorage.getItem(KEY) || "null"); if(!meaningful(local)) local = JSON.parse(localStorage.getItem(PREV) || "null"); } catch(e) {}
+  if(!meaningful(local)) local = null;
   $("gLocal").hidden = !local; if(local) $("gLocal").querySelector("span").textContent = (local.title || "제목 없음") + " — 파일 없이 브라우저에만 남아 있던 작업";
   $("gRecent").onclick = async () => {
     try {
@@ -690,9 +698,13 @@ async function showGate(){
       enter(h.name + " 을 이어서 엽니다. 이 파일에 자동 저장됩니다.");
     } catch(e){ $("gNote").textContent = "그 파일을 열 수 없어요. 옮겨졌거나 지워졌다면 '저장한 설정 파일 열기'로 찾아 주세요."; }
   };
-  $("gLocal").onclick = () => { cfg = load(); fileHandle = null; lastSaved = 0; enter("브라우저에 남아 있던 작업을 열었어요. '파일로 저장'으로 파일을 만들어 두세요."); };
+  $("gLocal").onclick = () => { cfg = upgrade(EW.merge(EW.DEFAULTS, local)); fileHandle = null; lastSaved = 0; enter("브라우저에 남아 있던 작업을 열었어요. '파일로 저장'으로 파일을 만들어 두세요."); };
 }
 $("gNew").onclick = newEvent;
+// 닫기: 파일 없이 새 행사로 시작 (나중에 '파일로 저장')
+function closeGate(){ if($("gate").hidden) return; backupLocal(); cfg = fresh(); fileHandle = null; lastSaved = 0; enter("저장 파일 없이 새 행사를 시작했어요. 맨 위 '파일로 저장'으로 언제든 저장할 수 있어요."); }
+$("gX").onclick = closeGate;
+addEventListener("keydown", e => { if(e.key === "Escape") closeGate(); });
 $("gOpen").onclick = openFile;
 $("saveBtn").onclick = () => saveNow();
 $("saveAsBtn").onclick = () => saveNow(true);
