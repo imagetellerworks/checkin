@@ -304,8 +304,8 @@ ol.check li{margin-bottom:4px}
 </aside>
 </main>
 
-<script src="lib/qrcode.js"></script>
-<script src="common.js"></script>
+<script src="lib/qrcode.js?v=202612241700"></script>
+<script src="common.js?v=202612241700"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -441,7 +441,7 @@ $("addSess").onclick = () => {
 // ---- 파일에서 이름 읽기 (CSV · 엑셀)
 function loadXlsx(){
   if(self.XLSX) return Promise.resolve();
-  return new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "lib/xlsx.full.min.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+  return new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "lib/xlsx.full.min.js?v=202612241700"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
 }
 async function namesFromFile(f){
   let rows;
@@ -504,7 +504,12 @@ const pick = (o, ks) => Object.fromEntries(ks.filter(k => k in o).map(k => [k, E
 const linkSessions = () => cfg.sessions.map(s => ({ label: s.label, time: when(s), start: s.start, seats: s.seats }));
 function rosterMap(){ const r = {}; cfg.sessions.forEach(s => s.names.forEach((n, i) => { if(i < s.seats) r[String(s.start + i)] = n; })); return r; }
 const here = f => new URL(f, location.href).href.split("#")[0].split("?")[0];
+function fixRatio(c){
+  const r = c.wide.width / c.wide.height;
+  if(Math.abs(r - 16/9) > .01 && Math.abs(r - 4/3) > .01){ c.wide.width = 1920; c.wide.height = 1080; c.wide.fontSize = 110; }
+}
 async function build(){
+  fixRatio(cfg); markRatio();
   EW.use(cfg);
   const screenCfg = EW.diff(EW.DEFAULTS, pick(cfg, ["id","channelSecret","mode","title","subtitle","venue","wide","idle","timing","colors"])) || {};
   const code = "#~" + await EW.encode(screenCfg);
