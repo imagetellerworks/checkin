@@ -34,13 +34,17 @@ a:focus-visible,button:focus-visible{outline:2px solid #677e66;outline-offset:5p
 .mast nav{margin-left:auto;display:flex;gap:22px;font-size:13px;color:var(--muted)}
 .mast nav a:hover{color:var(--ink)}
 .mast nav a{display:inline-flex;align-items:center;gap:5px}
-.mast nav .ic{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.mast nav .ic{flex:none;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:880px){
   .mast{position:sticky;top:0;z-index:20;padding:0;background:rgba(238,236,231,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,0,0,.06)}
-  .mast .brand,.mast nav .why{display:none}
-  .mast nav{margin:0;width:100%;justify-content:space-between;gap:12px;font-size:13.5px}
-  .mast nav a{min-height:48px}
+  .mast .in{flex-wrap:nowrap;gap:12px;min-height:50px}
+  .mast .brand{font-size:13px;letter-spacing:.03em;line-height:1;white-space:nowrap;padding-right:11px;flex:none}
+  .mast .brand::after{top:0;width:5px;height:5px}
+  .mast nav .why{display:none}
+  .mast nav{margin-left:auto;gap:14px;font-size:12.5px;white-space:nowrap}
+  .mast nav a{min-height:50px;line-height:1}
+  .mast nav .ic{width:11px;height:11px;flex:none}
 }
 </style>
 <header class="mast"><div class="in">
