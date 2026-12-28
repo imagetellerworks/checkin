@@ -33,16 +33,35 @@ a:focus-visible,button:focus-visible{outline:2px solid #677e66;outline-offset:5p
 .brand::after{content:"";position:absolute;right:0;top:6px;width:7px;height:7px;border-radius:50%;background:#9da98d}
 .mast nav{margin-left:auto;display:flex;gap:22px;font-size:13px;color:var(--muted)}
 .mast nav a:hover{color:var(--ink)}
+.mast nav a{display:inline-flex;align-items:center;gap:5px}
+.mast nav .ic{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:880px){
+  .mast{position:sticky;top:0;z-index:20;padding:0;background:rgba(238,236,231,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,0,0,.06)}
+  .mast .brand,.mast nav .why{display:none}
+  .mast nav{margin:0;width:100%;justify-content:space-between;gap:12px;font-size:13.5px}
+  .mast nav a{min-height:48px}
+}
 </style>
 <header class="mast"><div class="in">
   <span class="brand">Theater Check-in</span>
-  <nav aria-label="바로가기"><a href="#how">작동 방식</a><a href="#why">쓰임</a><a href="운영안내서.docx">운영안내서</a><a href="https://github.com/imagetellerworks/checkin" target="_blank" rel="noopener">GitHub</a></nav>
+  <nav aria-label="바로가기"><a href="#how">작동 방식</a><a href="#why" class="why">쓰임</a><a href="운영안내서.docx" target="_blank" rel="noopener" download>운영안내서<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></a><a href="https://github.com/imagetellerworks/checkin" target="_blank" rel="noopener">GitHub<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg><span class="sr">(새 창)</span></a></nav>
 </div></header>
 
 <style>
 .hero{padding:clamp(40px,7vh,90px) 0 70px}
 .hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:center}
-@media(max-width:880px){.hero .in{grid-template-columns:1fr}}
+@media(max-width:880px){
+  .hero{padding:0 0 56px;overflow:hidden}
+  .hero .in{grid-template-columns:1fr;position:relative}
+  .hero .heroviz{position:absolute;left:0;right:0;top:0;z-index:0}
+  .hero .heroviz .deck{height:430px}
+  .hero .heroviz::after{content:"";position:absolute;left:0;right:0;top:0;height:430px;pointer-events:none;background:linear-gradient(to bottom,rgba(238,236,231,0) 46%,rgba(238,236,231,.82) 78%,var(--paper) 100%)}
+  .hero .deckcap{display:none}
+  .hero .in>div:first-child{position:relative;z-index:1;padding-top:300px;pointer-events:none}
+  .hero .in>div:first-child a{pointer-events:auto}
+  .hero h1{margin-bottom:18px}
+}
 h1{font-family:var(--serif);font-weight:400;font-size:clamp(50px,6.4vw,96px);line-height:.98;letter-spacing:-.055em;margin:0 0 26px}
 .lead{font-size:clamp(19px,2.2vw,24px);line-height:1.5;margin:0 0 14px;letter-spacing:-.01em}
 .copy{color:#5f615a;margin:0;max-width:44ch}
@@ -259,12 +278,14 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(50px,6.4vw,96px);lin
 .foot .r>span{white-space:nowrap}
 @media(max-width:600px){.foot .brand{flex-basis:100%}}
 .foot a:hover{color:var(--ink)}
+.foot .fi{display:inline-flex;align-items:center;gap:5px}
+.foot .ic{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <footer class="foot"><div class="in">
   <span class="brand" style="color:var(--ink);letter-spacing:.045em;margin-right:8px">Theater Check-in</span>
   <span><b>제작·배포</b> 안지인</span>
-  <a href="운영안내서.docx">운영안내서</a>
-  <a href="https://github.com/imagetellerworks/checkin" target="_blank" rel="noopener">GitHub</a>
+  <a href="운영안내서.docx" target="_blank" rel="noopener" download class="fi">운영안내서<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg></a>
+  <a href="https://github.com/imagetellerworks/checkin" target="_blank" rel="noopener" class="fi">GitHub<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a>
   <span class="r"><span>2026 서울문화재단 &lt;RE:SEARCH&gt;</span><span><b>후원</b> 서울문화재단, 서울시</span></span>
 </div></footer>
 
