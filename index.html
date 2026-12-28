@@ -97,12 +97,13 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(50px,6.4vw,96px);lin
 @media(max-width:980px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.steps{grid-template-columns:1fr}}
 .flow2{margin:6px 0 34px}
-.ruler{display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr) 54px minmax(0,1fr) 72px minmax(0,1.7fr);gap:0;font-size:10.5px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-bottom:26px}
+.ruler{display:grid;grid-template-columns:minmax(0,1.3fr) 54px minmax(0,1fr) 54px minmax(0,1fr) 72px minmax(0,1.5fr);gap:0;font-size:10.5px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-bottom:26px}
 .ruler span{border-top:1px solid var(--line);padding-top:10px;margin-right:14px}
 .ruler .z1{grid-column:1/4}.ruler .z2{grid-column:4/6}.ruler .z3{grid-column:6/8;margin-right:0}
 .ruler .z3{border-top-color:#292b27;color:var(--ink)}
-.row4{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr) 54px minmax(0,1fr) 72px minmax(0,1.7fr);align-items:start}
+.row4{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1.3fr) 54px minmax(0,1fr) 54px minmax(0,1fr) 72px minmax(0,1.5fr);align-items:start}
 .st .obj{height:270px;display:flex;align-items:center;justify-content:center}
+.shot{display:block;width:100%;height:100%;object-fit:cover;border-radius:4px;box-shadow:0 18px 34px -26px rgba(48,46,35,.55);background:#ddd}
 .cap{padding-top:18px}
 .cap .k{display:block;font-family:var(--serif);font-style:italic;font-size:30px;line-height:1;letter-spacing:-.04em;color:#9da98d;margin-bottom:10px}
 .cap b{display:block;font-size:16px;font-weight:600;margin-bottom:4px}
@@ -142,6 +143,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(50px,6.4vw,96px);lin
   .row4{grid-template-columns:1fr;gap:0}
   .st{display:grid;grid-template-columns:140px 1fr;gap:20px;align-items:center}
   .st .obj{height:auto}
+  .st .obj .shot{height:180px}
   .st.wide{grid-template-columns:1fr}
   .cap{padding-top:0}
   .ar{height:44px;flex-direction:row;justify-content:flex-start;padding-left:64px}
@@ -167,18 +169,18 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(50px,6.4vw,96px);lin
     <div class="ruler" aria-hidden="true"><span class="z1">Lobby · 로비</span><span class="z2">Entrance · 입구</span><span class="z3">Theater · 공연장</span></div>
     <ol class="row4">
       <li class="st">
-        <div class="obj"><div class="ph dark"><div class="qr"><svg viewBox="0 0 21 21" aria-hidden="true"><path d="M0 0h7v7H0zM2 2v3h3V2zM14 0h7v7h-7zm2 2v3h3V2zM0 14h7v7H0zm2 2v3h3v-3zM9 0h2v2H9zm0 4h3v3H9zm-1 5h3v2H8zm5 0h2v3h-2zm4 1h4v2h-4zM9 13h2v3H9zm4 1h3v2h-3zm5 0h3v3h-3zm-5 4h2v3h-2zm4 1h4v2h-4zM8 18h2v3H8z" fill="#1d1f1b"/></svg></div><p>No.101 홍길동</p><i></i></div></div>
-        <div class="cap"><span class="k">01</span><b>티켓 데스크</b><p>스태프가 명단에서 이름을 누르면 그 관객의 QR이 뜹니다.</p></div>
+        <div class="obj"><img class="shot" src="assets/mock/m_desk.webp" alt="태블릿에 열린 티켓 데스크: 회차별 명단과 입장 완료·출력 중 상태" style="object-position:48% 55%" loading="lazy"></div>
+        <div class="cap"><span class="k">01</span><b>티켓 데스크</b><p>스태프가 태블릿이나 휴대폰에서 명단을 보고, 이름을 누르면 그 관객의 QR이 뜹니다.</p></div>
       </li>
       <li class="ar" aria-hidden="true"><span>QR 찍기</span></li>
       <li class="st">
-        <div class="obj"><div class="ph tick"><em>PART-TIME ANGELS</em><div class="o"><span>101</span></div><p>환영합니다,<br>홍길동 님</p><i></i></div></div>
+        <div class="obj"><img class="shot" src="assets/mock/m_ticket.webp" alt="휴대폰에 열린 모바일 입장권: 환영합니다 홍길동 님, 101번째 손님" style="object-position:50% 40%" loading="lazy"></div>
         <div class="cap"><span class="k">02</span><b>모바일 입장권</b><p>관객 휴대폰에 이름과 "N번째 손님" 번호가 적힌 입장권이 열립니다.</p></div>
       </li>
       <li class="ar" aria-hidden="true"><span>입구로</span></li>
       <li class="st">
-        <div class="obj"><div class="ph tick go"><em>PART-TIME ANGELS</em><div class="o"><span>101</span></div><p>문 앞에서<br>눌러 주세요</p><i class="press">입장하기</i></div></div>
-        <div class="cap"><span class="k">03</span><b>입장하기</b><p>공연장 문 앞에서 관객이 버튼을 누르면 입장 신호가 갑니다.</p></div>
+        <div class="obj"><img class="shot" src="assets/mock/m_entered.webp" alt="입장하기를 누른 뒤 입장 완료로 바뀐 입장권" style="object-position:38% 35%" loading="lazy"></div>
+        <div class="cap"><span class="k">03</span><b>입장하기</b><p>공연장 문 앞에서 관객이 버튼을 누르면 "입장 완료"로 바뀌고 입장 신호가 갑니다.</p></div>
       </li>
       <li class="ar sig" aria-hidden="true"><span>인터넷 신호<br>5초 뒤</span></li>
       <li class="st wide">
@@ -218,6 +220,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(50px,6.4vw,96px);lin
 @media(max-width:880px){.used .in{grid-template-columns:1fr}}
 .used h2{margin-bottom:18px}
 .case{background:var(--card);padding:30px 28px;box-shadow:0 14px 32px -24px rgba(48,46,35,.3)}
+.casephoto{display:block;width:calc(100% + 56px);margin:-30px -28px 24px;aspect-ratio:16/10;object-fit:cover;object-position:55% 28%}
 .case h3{font-family:var(--serif);font-weight:400;font-size:clamp(24px,2.6vw,32px);letter-spacing:-.04em;line-height:1.15;margin:0 0 6px}
 .case .meta{font-size:13px;color:var(--muted);margin:0 0 18px}
 .case p{margin:0 0 12px;color:#5f615a}
@@ -232,6 +235,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(50px,6.4vw,96px);lin
     <p class="copy">이 시스템은 한 편의 공연을 위해 만들어졌고, 이후 다른 행사에서도 쓸 수 있도록 다듬어 공개했습니다.</p>
   </div>
   <article class="case">
+    <img class="casephoto" src="assets/mock/m_pta.webp" alt="두 손으로 든 휴대폰에 열린 파트타임 엔젤 입장권" loading="lazy">
     <h3>《PART-TIME ANGELS》 쇼케이스</h3>
     <p class="meta">2026.10.17–18 · 서울예술인지원센터 프로젝트룸 · 작·연출 안지인</p>
     <p>근미래 돌봄 플랫폼의 '사업설명회' 형식으로 열린 공연에서, 관객 한 사람 한 사람을 플랫폼의 고객으로 맞이하는 입장 동선으로 쓰였습니다. 관객은 자기 이름과 "N번째 고객" 번호가 적힌 입장권을 받고, 공연장에 들어서는 순간 벽면 화면이 그 이름을 불러 맞이했습니다.</p>
