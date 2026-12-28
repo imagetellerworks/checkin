@@ -36,7 +36,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #677e66;outline-offset:5p
 </style>
 <header class="mast"><div class="in">
   <span class="brand">Check-in</span>
-  <nav aria-label="바로가기"><a href="#why">쓰임</a><a href="#how">작동 방식</a><a href="#used">사용된 곳</a><a href="https://github.com/imagetellerworks/checkin" target="_blank" rel="noopener">GitHub</a></nav>
+  <nav aria-label="바로가기"><a href="#how">작동 방식</a><a href="#why">쓰임</a><a href="#used">사용된 곳</a><a href="https://github.com/imagetellerworks/checkin" target="_blank" rel="noopener">GitHub</a></nav>
 </div></header>
 
 <style>
@@ -58,17 +58,16 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(52px,7vw,104px);line
 .deck{position:relative;height:clamp(420px,52vw,560px);perspective:1300px;touch-action:pan-y;cursor:grab;overflow:hidden;
   mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);-webkit-mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%)}
 .deck.drag{cursor:grabbing}
-.tk{position:absolute;left:50%;top:50%;width:clamp(168px,17vw,214px);aspect-ratio:9/17;margin:0;background:var(--bg);color:var(--fg);border-radius:18px;overflow:hidden;
-  display:flex;flex-direction:column;box-shadow:0 22px 40px -24px rgba(48,46,35,.6);will-change:transform,opacity;backface-visibility:hidden;user-select:none;text-align:center}
-.tk .band{padding:16px 10px 0;font-size:9px;font-weight:700;letter-spacing:.16em;opacity:.85}
-.tk .body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:12px 16px 18px}
-.tk .hi{font-size:15px;font-weight:700;line-height:1.3;margin:0}
-.tk .no{font-family:var(--serif);font-style:italic;font-size:44px;line-height:1;letter-spacing:-.04em;margin:0}
-.tk .ld{font-size:11px;line-height:1.5;margin:0;opacity:.85}
-.tk hr{border:0;border-top:1px solid currentColor;opacity:.25;margin:0}
-.tk .meta{font-size:9.5px;margin:0;line-height:1.5;opacity:.75}
-.tk .btn{display:block;border-radius:30px;background:var(--fg);color:var(--bg);font-size:11px;font-weight:700;padding:9px 0}
-.tk .word{font-size:8.5px;letter-spacing:.12em;opacity:.55;margin:0}
+.tk{position:absolute;left:50%;top:50%;width:clamp(168px,17vw,214px);aspect-ratio:9/17;margin:0;background:var(--base);color:var(--fg);border-radius:18px;overflow:hidden;
+  display:flex;flex-direction:column;box-shadow:0 22px 40px -24px rgba(48,46,35,.5);will-change:transform,opacity;backface-visibility:hidden;user-select:none;text-align:center}
+.tk .band{padding:14px 10px 0;font-size:9px;font-weight:700;letter-spacing:.16em;opacity:.7}
+.tk .orb{flex:0 0 48%;display:flex;align-items:center;justify-content:center}
+.tk .no{font-family:var(--serif);font-style:italic;font-size:46px;line-height:1;letter-spacing:-.04em;margin:0;color:var(--nc)}
+.tk .body{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:0 16px 16px}
+.tk .hi{font-size:14px;font-weight:700;line-height:1.35;margin:0}
+.tk .ld{font-size:10.5px;line-height:1.5;margin:0;opacity:.75}
+.tk .btn{display:block;border-radius:30px;background:var(--fg);color:var(--base);font-size:11px;font-weight:700;padding:9px 0;margin-top:2px}
+.tk .word{font-size:8.5px;letter-spacing:.12em;opacity:.5;margin:0}
 .deckcap{display:flex;justify-content:space-between;gap:16px;font-size:10px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-top:8px}
 .deckcap span:first-child{letter-spacing:.05em;text-transform:none;font-size:12.5px;color:var(--ink)}
 </style>
@@ -95,8 +94,24 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(52px,7vw,104px);line
 <style>
 .band{padding:84px 0;border-top:1px solid var(--line)}
 .band h2{font-family:var(--serif);font-weight:400;font-style:italic;font-size:clamp(32px,4vw,52px);letter-spacing:-.045em;line-height:1.05;margin:14px 0 36px}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}
-@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:0}
+@media(max-width:980px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}}
+.flow{margin:0 0 28px}
+.flowscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.flow svg{display:block;width:100%;min-width:760px;height:auto;font-family:var(--sans)}
+.flow .zl{font-size:12px;letter-spacing:.16em;fill:#7c7d75}
+.flow .zs{font-size:13px;fill:#7c7d75}
+.flow .cap{font-size:17px;font-weight:600;fill:#292b27}
+.flow .sub{font-size:13.5px;fill:#7c7d75}
+.flow .scr{font-size:40px;font-weight:700;fill:#111418}
+.flow .num circle{fill:#292b27}
+.flow .num text{fill:#eeece7;font-family:var(--serif);font-style:italic;font-size:20px;text-anchor:middle}
+.flow .sig{animation:flowdash 1.2s linear infinite}
+.flow .sig2{animation:flowdash 2s linear infinite}
+.flow .press{animation:press 2.4s ease-in-out infinite;transform-origin:582px 327px}
+@keyframes flowdash{to{stroke-dashoffset:-26}}
+@keyframes press{0%,70%,100%{transform:scale(1)}78%{transform:scale(.86)}}
 .steps li{background:var(--card);padding:26px 24px 28px;box-shadow:0 14px 32px -24px rgba(48,46,35,.3)}
 .steps .n{font-family:var(--serif);font-style:italic;font-size:44px;line-height:1;letter-spacing:-.04em;color:#9da98d}
 .steps h3{font-size:18px;margin:16px 0 4px;letter-spacing:-.01em}
@@ -106,6 +121,89 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(52px,7vw,104px);line
 .notes p{margin:0;padding-top:14px;border-top:1px solid var(--line)}
 .notes b{color:var(--ink);font-weight:500;display:block;margin-bottom:2px}
 </style>
+<section class="band" id="how"><div class="in">
+  <p class="eyebrow">How it works</p>
+  <h2>로비에서 객석까지, 하나의 동선</h2>
+  <figure class="flow">
+    <div class="flowscroll">
+    <svg viewBox="0 0 1200 560" role="img" aria-labelledby="flowT flowD">
+      <title id="flowT">관객 입장 동선 다이어그램</title>
+      <desc id="flowD">로비에서 스태프 휴대폰의 QR을 관객이 찍어 입장권을 받고, 입구에서 입장하기를 누르면 인터넷 신호를 거쳐 공연장 프로젝션 컴퓨터로 이름이 전달되어 화면에 표시된다. 출력 상태는 다시 데스크로 돌아온다.</desc>
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#292b27"/></marker>
+        <marker id="ahs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#7c7d75"/></marker>
+        <radialGradient id="scr" cx="50%" cy="50%" r="65%"><stop offset="0" stop-color="#fafafa"/><stop offset=".28" stop-color="#ccd6ef"/><stop offset=".55" stop-color="#85a1e6" stop-opacity=".55"/><stop offset="1" stop-color="#e6e6e6"/></radialGradient>
+        <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff8c2" stop-opacity=".9"/><stop offset="1" stop-color="#fff8c2" stop-opacity="0"/></linearGradient>
+      </defs>
+      <!-- 공간 -->
+      <rect x="20" y="80" width="1160" height="400" fill="#f9f8f4" stroke="#d2d2c9"/>
+      <rect x="640" y="80" width="540" height="400" fill="#e6e4dd"/>
+      <path d="M640 80V250M640 370V480" stroke="#292b27" stroke-width="5"/>
+      <path d="M640 250A120 120 0 0 1 735 296" fill="none" stroke="#b2b3a9" stroke-dasharray="4 5"/>
+      <text class="zl" x="44" y="112">LOBBY · 로비</text>
+      <text class="zl" x="1156" y="112" text-anchor="end">THEATER · 공연장</text>
+      <text class="zs" x="604" y="388" text-anchor="end">입구</text>
+      <!-- 1 스태프와 데스크 -->
+      <rect x="62" y="356" width="190" height="16" fill="#d2d2c9"/>
+      <circle cx="104" cy="232" r="17" fill="#292b27"/><rect x="85" y="254" width="38" height="96" rx="19" fill="#9da98d"/>
+      <rect x="134" y="250" width="52" height="92" rx="9" fill="#292b27"/>
+      <rect x="142" y="262" width="36" height="36" fill="#fff"/>
+      <path d="M145 265h10v10h-10zM167 265h8v8h-8zM145 287h8v8h-8zM159 279h6v6h-6zM169 285h6v10h-6z" fill="#292b27"/>
+      <text class="cap" x="62" y="400">티켓 데스크</text><text class="sub" x="62" y="422">스태프 휴대폰에 관객별 QR</text>
+      <!-- QR 찍기 -->
+      <path d="M192 290C240 262 288 262 330 282" fill="none" stroke="#292b27" stroke-width="1.6" stroke-dasharray="5 6" marker-end="url(#ah)"/>
+      <text class="sub" x="214" y="252">QR 찍기</text>
+      <!-- 2 관객과 입장권 -->
+      <circle cx="372" cy="232" r="17" fill="#292b27"/><rect x="353" y="254" width="38" height="96" rx="19" fill="#1675f2"/>
+      <rect x="336" y="268" width="44" height="76" rx="8" fill="#fff" stroke="#1675f2" stroke-width="3"/>
+      <rect x="342" y="276" width="32" height="7" rx="2" fill="#1675f2"/><path d="M345 296h26M345 304h20" stroke="#1675f2" stroke-width="3"/><rect x="342" y="326" width="32" height="9" rx="4" fill="#1675f2"/>
+      <text class="cap" x="318" y="400">모바일 입장권</text><text class="sub" x="318" y="422">이름 · 번호 · N번째 손님</text>
+      <!-- 걸어가기 -->
+      <path d="M400 330C470 336 530 326 578 314" fill="none" stroke="#b2b3a9" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round" marker-end="url(#ahs)"/>
+      <!-- 3 입구에서 입장하기 -->
+      <circle cx="600" cy="232" r="17" fill="#292b27"/><rect x="581" y="254" width="38" height="96" rx="19" fill="#1675f2"/>
+      <rect x="560" y="268" width="44" height="76" rx="8" fill="#fff" stroke="#1675f2" stroke-width="3"/>
+      <rect x="566" y="318" width="32" height="18" rx="9" fill="#dc2900" class="press"/>
+      <text class="cap" x="486" y="460">문 앞에서 '입장하기'</text>
+      <!-- 신호 -->
+      <rect x="470" y="16" width="260" height="42" rx="21" fill="#fff" stroke="#d2d2c9"/>
+      <text class="sub" x="600" y="43" text-anchor="middle">인터넷으로 입장 신호</text>
+      <path class="sig" d="M584 266V140Q584 96 560 76L548 62" fill="none" stroke="#dc2900" stroke-width="2" stroke-dasharray="6 7"/>
+      <path class="sig" d="M716 56C700 150 694 330 756 420" fill="none" stroke="#dc2900" stroke-width="2" stroke-dasharray="6 7" marker-end="url(#ah)"/>
+      <text class="sub" x="664" y="300" fill="#dc2900">5초 뒤</text>
+      <!-- 4 프로젝션 -->
+      <polygon points="1000,430 776,376 1150,376" fill="url(#beam)"/>
+      <rect x="760" y="150" width="400" height="226" fill="url(#scr)"/>
+      <text x="960" y="248" text-anchor="middle" class="scr">환영합니다,</text>
+      <text x="960" y="300" text-anchor="middle" class="scr">홍길동 님</text>
+      <rect x="980" y="430" width="44" height="22" rx="4" fill="#292b27"/><circle cx="1002" cy="441" r="6" fill="#fff8c2"/>
+      <rect x="764" y="420" width="70" height="44" rx="4" fill="#292b27"/><rect x="752" y="464" width="94" height="8" rx="3" fill="#292b27"/>
+      <text class="cap" x="760" y="138">공연장 화면에 이름이 한 글자씩</text>
+      <text class="sub" x="852" y="470">프로젝션 컴퓨터</text>
+      <!-- 상태가 데스크로 -->
+      <path class="sig2" d="M764 500H284Q266 500 266 482V374" fill="none" stroke="#7c7d75" stroke-width="1.4" stroke-dasharray="4 6" marker-end="url(#ahs)"/>
+      <text class="sub" x="284" y="528">출력 상태가 데스크로: 지금 누구 이름이 떠 있는지, 대기열</text>
+      <!-- 번호 -->
+      <g class="num"><circle cx="160" cy="200" r="20"/><text x="160" y="207">1</text></g>
+      <g class="num"><circle cx="400" cy="200" r="20"/><text x="400" y="207">2</text></g>
+      <g class="num"><circle cx="628" cy="200" r="20"/><text x="628" y="207">3</text></g>
+      <g class="num"><circle cx="1160" cy="150" r="20"/><text x="1160" y="157">4</text></g>
+    </svg>
+    </div>
+  </figure>
+  <ol class="steps">
+    <li><div class="n">01</div><h3>티켓 데스크</h3><p class="who">로비 · 스태프 휴대폰</p><p>회차별 명단에서 관객 이름을 누르면 그 사람의 QR이 뜹니다. 명단에 없는 현장 관객은 다음 번호로 바로 받습니다.</p></li>
+    <li><div class="n">02</div><h3>모바일 입장권</h3><p class="who">로비 · 관객 휴대폰</p><p>관객이 QR을 찍으면 이름과 "N번째 손님" 번호가 적힌 입장권이 열립니다. 앱 설치는 필요 없습니다.</p></li>
+    <li><div class="n">03</div><h3>입장하기</h3><p class="who">입구</p><p>공연장 문 앞에서 관객이 '입장하기'를 누르면, 입장 신호가 인터넷을 거쳐 공연장 안 컴퓨터로 갑니다.</p></li>
+    <li><div class="n">04</div><h3>프로젝션</h3><p class="who">공연장 · 프로젝터 화면</p><p>관객이 문을 지나 들어서는 5초 뒤, 화면에 그 사람의 이름이 한 글자씩 써집니다. 지금 누가 떠 있는지는 데스크에서 보입니다.</p></li>
+  </ol>
+  <div class="notes">
+    <p><b>세팅은 웹 화면 하나에서</b>행사 이름, 회차, 명단(CSV·엑셀 가능), 문구와 색을 넣으면 세 화면이 바로 미리보기로 이어집니다.</p>
+    <p><b>데이터는 내 컴퓨터에만</b>명단과 설정은 내 컴퓨터의 설정 파일에 저장되고, 이 사이트에는 올라가지 않습니다.</p>
+    <p><b>준비물</b>크롬이 있는 컴퓨터와 프로젝터, 스태프 휴대폰 한 대, 인터넷 연결.</p>
+  </div>
+</div></section>
+
 <style>
 .uses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
 @media(max-width:760px){.uses{grid-template-columns:1fr}}
@@ -121,21 +219,6 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(52px,7vw,104px);line
     <div class="use"><h3>우리 연극의 세계관을 모바일 티켓 안에 담고 싶을 때</h3><p>입장권 문구, 색, 환영 문장을 작품의 언어로 바꿔 보세요. 관객은 "몇 번째 고객", "몇 번째 손님"처럼 작품 속 한 자리를 받고 들어옵니다.</p></div>
     <div class="use"><h3>관객 한 사람 한 사람을 불러 주고 싶을 때</h3><p>소규모 공연, 낭독회, 쇼케이스처럼 관객 수가 많지 않은 자리일수록, 이름이 불리는 경험이 오래 남습니다.</p></div>
     <div class="use"><h3>전시 오프닝, 워크숍, 작은 행사에도</h3><p>회차와 명단만 바꾸면 됩니다. 명단에 없는 현장 손님도 그 자리에서 이름을 적고 입장합니다.</p></div>
-  </div>
-</div></section>
-
-<section class="band" id="how"><div class="in">
-  <p class="eyebrow">How it works</p>
-  <h2>세 화면이 하나의 동선이 됩니다</h2>
-  <ol class="steps">
-    <li><div class="n">01</div><h3>티켓 데스크</h3><p class="who">스태프 휴대폰</p><p>회차별 명단에서 관객을 누르면 그 사람의 QR이 뜹니다. 명단에 없는 현장 관객도 다음 번호로 바로 받고, 지금 프로젝션에 누구 이름이 떠 있는지도 여기서 봅니다.</p></li>
-    <li><div class="n">02</div><h3>관객 입장권</h3><p class="who">관객 휴대폰</p><p>QR을 찍으면 이름과 "N번째 손님" 번호가 적힌 입장권이 열립니다. 앱 설치는 필요 없고, 입구에서 입장하기를 누르면 됩니다.</p></li>
-    <li><div class="n">03</div><h3>프로젝션</h3><p class="who">공연장 화면</p><p>몇 초 뒤 프로젝터 화면에 관객의 이름이 한 글자씩 써집니다. 비어 있는 동안에는 행사 타이틀과 지금까지 입장한 사람들의 환영 문장이 돌아갑니다.</p></li>
-  </ol>
-  <div class="notes">
-    <p><b>세팅은 웹 화면 하나에서</b>행사 이름, 회차, 명단(CSV·엑셀 가능), 문구와 색을 넣으면 세 화면이 바로 미리보기로 이어집니다.</p>
-    <p><b>데이터는 내 컴퓨터에만</b>명단과 설정은 내 컴퓨터의 설정 파일에 저장되고, 이 사이트에는 올라가지 않습니다.</p>
-    <p><b>준비물</b>크롬이 있는 컴퓨터와 프로젝터, 스태프 휴대폰 한 대, 인터넷 연결.</p>
   </div>
 </div></section>
 
@@ -182,29 +265,43 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(52px,7vw,104px);line
 <script>
 {
   // 첫 화면: 여러 행사의 모바일 입장권이 펼쳐져 흘러감 (끌어서 넘기기)
-  // 카드 색: Mindful Day 팔레트(219가지 감정의 색)에서 골라 씀
+  // 카드 색: Mindful Day의 감정 색(겹겹의 빛망울)을 그대로 가져와 그라데이션으로 그림
+  const PAL = {"timeless": {"ko": "시간을 초월한", "bg": "#e6e6e6", "L": [[[204, 214, 239], 0.389, 0.01, 0.55], [[133, 161, 230], 0.345, 0.68, 0.95], [[74, 96, 213], 0.204, 0.423, 0.9], [[250, 250, 250], 0.157, 0.326, 0.95]]}, "gentle": {"ko": "부드러운", "bg": "#e6e6e6", "L": [[[246, 203, 168], 0.4, 0.1, 0.5], [[225, 245, 168], 0.32, 0.65, 0.95], [[168, 183, 245], 0.23, 0.45, 0.9], [[246, 203, 168], 0.11, 0.5, 0.98]]}, "otherworldly": {"ko": "초월적인", "bg": "#121019", "L": [[[234, 213, 239], 0.385, 0.074, 0.55], [[215, 177, 224], 0.307, 0.516, 0.95], [[225, 173, 226], 0.21, 0.308, 0.9], [[122, 57, 154], 0.118, 0.442, 0.95]]}, "peaceful": {"ko": "평온한", "bg": "#e6e6e6", "L": [[[222, 241, 223], 0.391, 0.185, 0.55], [[179, 216, 177], 0.302, 0.623, 0.95], [[221, 244, 139], 0.203, 0.395, 0.9], [[43, 135, 35], 0.077, 0.324, 0.95]]}, "polished": {"ko": "매끄럽게 다듬어진", "bg": "#121019", "L": [[[192, 217, 232], 0.336, 0.05, 0.55], [[131, 187, 222], 0.261, 0.568, 0.95], [[223, 237, 251], 0.155, 0.434, 0.9], [[37, 109, 133], 0.11, 0.321, 0.95]]}, "buoyant": {"ko": "들뜬", "bg": "#e6e6e6", "L": [[[242, 228, 223], 0.319, 0.095, 0.55], [[227, 199, 178], 0.264, 0.492, 0.95], [[170, 203, 222], 0.189, 0.461, 0.9], [[11, 125, 162], 0.108, 0.373, 0.95]]}, "sophisticated": {"ko": "세련된", "bg": "#e6e6e6", "L": [[[199, 184, 234], 0.42, 0.064, 0.55], [[161, 136, 219], 0.349, 0.707, 0.95], [[136, 76, 215], 0.215, 0.52, 0.9], [[69, 53, 150], 0.154, 0.467, 0.95]]}, "tender": {"ko": "다정한", "bg": "#e6e6e6", "L": [[[240, 194, 211], 0.4, 0.1, 0.5], [[220, 163, 184], 0.32, 0.65, 0.95], [[204, 234, 179], 0.23, 0.45, 0.9], [[193, 222, 240], 0.11, 0.5, 0.98]]}};
   const T = [
-    { t: "PART-TIME ANGELS", bg: "#1675f2", w: "awakening · 깨어나는", hi: "환영합니다,", ld: "당신은 파트타임 엔젤의\n{no}번째 고객입니다.", m: "1회차 · 10.17 (토) 15:00", n: "홍길동", no: 101 },
-    { t: "봄밤 낭독회", bg: "#b0c80b", w: "cheerful · 명랑한", hi: "어서 오세요,", ld: "오늘 밤 {no}번째로\n자리에 앉는 분입니다.", m: "2회차 · 4.12 (토) 19:30", n: "김하늘", no: 207 },
-    { t: "달의 뒷면 전시", bg: "#552db1", w: "eerie · 기묘한", hi: "착륙을 환영합니다,", ld: "당신은 {no}번째\n탐사대원입니다.", m: "오프닝 · 5.3 (금) 18:00", n: "이바다", no: 312 },
-    { t: "작은 숲 워크숍", bg: "#23e9db", w: "reliable · 믿음직한", hi: "반가워요,", ld: "{no}번째 나무가\n숲에 들어옵니다.", m: "3회차 · 6.8 (토) 14:00", n: "윤미리", no: 118 },
-    { t: "THE LAST TRAIN", bg: "#dc2900", w: "defiant · 굽히지 않고 맞서는", hi: "탑승을 환영합니다,", ld: "{no}번 좌석의 승객님,\n곧 출발합니다.", m: "막차 · 11.2 (토) 23:40", n: "서도윤", no: 403 },
-    { t: "기억 수선소", bg: "#d48b0c", w: "anguish · 비통한 고통", hi: "맡기실 기억이 있으신가요,", ld: "{no}번째 의뢰인으로\n접수되었습니다.", m: "1회차 · 9.20 (금) 20:00", n: "문별", no: 109 },
-    { t: "NIGHT SCHOOL", bg: "#c818c0", w: "ravishing · 넋을 잃게 아름다운", hi: "출석을 부릅니다,", ld: "{no}번 학생,\n오늘 수업에 오신 걸 환영해요.", m: "2교시 · 3.14 (토) 19:00", n: "강바다", no: 215 },
-    { t: "한밤의 우체국", bg: "#a51246", w: "unresolved · 풀리지 않는", hi: "편지가 도착했어요,", ld: "{no}번째 편지의\n주인을 찾았습니다.", m: "1회차 · 12.24 (목) 21:00", n: "정다온", no: 124 }
+    { t: "PART-TIME ANGELS", p: "timeless", w: "timeless", hi: "환영합니다,", ld: "당신은 파트타임 엔젤의\n{no}번째 고객입니다.", n: "홍길동", no: 101 },
+    { t: "봄밤 낭독회", p: "gentle", w: "gentle", hi: "어서 오세요,", ld: "오늘 밤 {no}번째로\n자리에 앉는 분입니다.", n: "김하늘", no: 207 },
+    { t: "달의 뒷면 전시", p: "otherworldly", w: "otherworldly", hi: "착륙을 환영합니다,", ld: "당신은 {no}번째\n탐사대원입니다.", n: "이바다", no: 312 },
+    { t: "작은 숲 워크숍", p: "peaceful", w: "peaceful", hi: "반가워요,", ld: "{no}번째 나무가\n숲에 들어옵니다.", n: "윤미리", no: 118 },
+    { t: "THE LAST TRAIN", p: "polished", w: "polished", hi: "탑승을 환영합니다,", ld: "{no}번 좌석의 승객님,\n곧 출발합니다.", n: "서도윤", no: 403 },
+    { t: "기억 수선소", p: "buoyant", w: "buoyant", hi: "맡기실 기억이 있나요,", ld: "{no}번째 의뢰인으로\n접수되었습니다.", n: "문별", no: 109 },
+    { t: "NIGHT SCHOOL", p: "sophisticated", w: "sophisticated", hi: "출석을 부릅니다,", ld: "{no}번 학생,\n오늘 수업에 오신 걸 환영해요.", n: "강바다", no: 215 },
+    { t: "한밤의 우체국", p: "tender", w: "tender", hi: "편지가 도착했어요,", ld: "{no}번째 편지의\n주인을 찾았습니다.", n: "정다온", no: 124 }
   ];
-  // 바탕 밝기에 따라 글씨를 검정·흰색으로
-  const ink = hex => { const n = parseInt(hex.slice(1), 16), [r, g, b] = [n >> 16, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b > .3 ? "#111418" : "#ffffff"; };
+  const dark = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) < 128; };
+  // 빛망울: 작은 층이 위로. r·soft는 Mindful Day 값, 카드 폭에 맞춰 키움
+  function orb(el, pal){
+    const W = el.offsetWidth || 200, H = el.offsetHeight || 380, R = W * 1.25, cy = H * .26 + 14;
+    const g = pal.L.slice().reverse().map(([c, r, soft, a]) => {
+      const rgb = c.join(","), out = r * R, inner = out * (1 - soft);
+      return `radial-gradient(circle at 50% ${cy}px, rgba(${rgb},${a}) 0, rgba(${rgb},${a}) ${inner.toFixed(1)}px, rgba(${rgb},0) ${out.toFixed(1)}px)`;
+    });
+    el.style.background = g.join(",") + "," + pal.bg;
+  }
   const deck = document.getElementById("deck"), cap = document.getElementById("cap");
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const cards = T.map(d => {
-    const el = document.createElement("figure"); el.className = "tk"; el.style.setProperty("--bg", d.bg); el.style.setProperty("--fg", ink(d.bg));
-    el.innerHTML = `<div class="band">${esc(d.t)}</div><div class="body">
-      <p class="hi">${esc(d.hi)}<br>${esc(d.n)} 님</p><p class="no">${d.no}</p>
-      <p class="ld">${esc(d.ld.replace("{no}", d.no)).replace(/\n/g, "<br>")}</p><hr><p class="meta">${esc(d.m)}</p>
-      <span class="btn">입장하기</span><p class="word">${esc(d.w)}</p></div>`;
+    const pal = PAL[d.p], dk = dark(pal.bg);
+    const el = document.createElement("figure"); el.className = "tk";
+    el.style.setProperty("--base", pal.bg); el.style.setProperty("--fg", dk ? "#f4f2f7" : "#1d1f1b"); el.style.setProperty("--nc", dk ? "#ffffff" : "#1d1f1b");
+    el.innerHTML = `<div class="band">${esc(d.t)}</div><div class="orb"><p class="no">${d.no}</p></div><div class="body">
+      <p class="hi">${esc(d.hi)}<br>${esc(d.n)} 님</p>
+      <p class="ld">${esc(d.ld.replace("{no}", d.no)).replace(/\n/g, "<br>")}</p>
+      <span class="btn">입장하기</span><p class="word">${esc(d.w)} · ${esc(pal.ko)}</p></div>`;
+    el._pal = pal;
     deck.appendChild(el); return el;
   });
+  const paint = () => cards.forEach(el => orb(el, el._pal));
+  addEventListener("resize", paint); requestAnimationFrame(paint);
   const N = cards.length, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let pos = 0, vel = still ? 0 : 0.0016, drag = null, lastFront = -1;
   function layout(){
