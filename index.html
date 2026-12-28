@@ -257,9 +257,11 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(50px,6.4vw,96px);lin
 .foot b{color:var(--ink);font-weight:500;letter-spacing:.02em}
 .foot .r{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px 22px}
 .foot .r>span{white-space:nowrap}
+@media(max-width:600px){.foot .brand{flex-basis:100%}}
 .foot a:hover{color:var(--ink)}
 </style>
 <footer class="foot"><div class="in">
+  <span class="brand" style="color:var(--ink);letter-spacing:.045em;margin-right:8px">Theater Check-in</span>
   <span><b>제작·배포</b> 안지인</span>
   <a href="운영안내서.docx">운영안내서</a>
   <a href="https://github.com/imagetellerworks/checkin" target="_blank" rel="noopener">GitHub</a>
