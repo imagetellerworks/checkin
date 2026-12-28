@@ -168,6 +168,53 @@ label.btn.up{cursor:pointer}
 .warnbox{font-size:13.5px;color:var(--warn);border:1px solid currentColor;border-radius:9px;padding:10px 12px;margin:0 0 14px}
 </style>
 
+<nav class="stepper" id="stepper" aria-label="세팅 단계"><div class="in">
+  <ol id="stepList"></ol>
+  <div class="stepside"></div>
+</div></nav>
+<style>
+/* ---- 단계별 세팅 */
+.nav,.runbar{display:none!important}
+.stepper{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line)}
+.stepper .in{max-width:1440px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px}
+.stepper ol{list-style:none;margin:0;padding:0;display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.stepper li button{min-height:40px;border:0;background:none;padding:0 12px 0 6px;border-radius:999px;font-weight:500;color:var(--sub);gap:8px;white-space:nowrap}
+.stepper li button .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);font-size:12.5px;font-weight:600;background:var(--panel)}
+.stepper li button:hover{color:var(--ink)}
+.stepper li[aria-current=step] button{color:var(--ink);background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.stepper li[aria-current=step] .n{background:var(--ac);border-color:var(--ac);color:#fff}
+.stepper li.done .n{background:#dfe3d3;border-color:#dfe3d3;color:var(--ac)}
+.stepper .stepside{flex:none;display:flex;align-items:center;gap:10px}
+.stepside .savest{margin:0!important}
+@media(max-width:720px){.stepper .in{flex-wrap:wrap;gap:8px}.stepper ol{flex-basis:100%}.stepper .stepside{flex-basis:100%;justify-content:space-between}.stepper li button .t{display:none}.stepper li[aria-current=step] button .t{display:inline}.top .in>p:not(.when){display:none}}
+.grid{padding:32px 20px 60px;gap:32px}
+@media(min-width:1040px){.grid{grid-template-columns:minmax(0,600px) minmax(0,1fr);justify-content:center}.pv{top:76px}}
+.grid>div>section.card{border:0;background:none;padding:0;margin:0}
+.grid>div>section.card[hidden]{display:none}
+.grid>div>section.card{border-radius:0}
+#s-file{margin-top:36px!important;padding-top:28px!important;border-top:1px solid var(--line)!important}
+.stephead{margin:0 0 6px;font-size:12px;letter-spacing:.14em;color:var(--sub);text-transform:uppercase}
+section.card h2{font-family:var(--serif);font-weight:400;font-size:clamp(26px,2.6vw,32px);letter-spacing:-.02em;margin:0 0 8px}
+section.card>p.d{font-size:14.5px;line-height:1.65;margin:0 0 26px;max-width:52ch}
+.f{gap:8px;margin-bottom:22px}
+.f label,.lbl{font-size:13.5px}
+details.more{margin:6px 0 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+details.more>summary{list-style:none;cursor:pointer;padding:16px 0;font-weight:600;font-size:14.5px;display:flex;align-items:baseline;gap:10px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"+";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);font-weight:400;flex:none;align-self:center}
+details.more[open]>summary::before{content:"−"}
+details.more>summary small{font-weight:400;color:var(--sub);font-size:12.5px}
+details.more[open]{padding-bottom:6px}
+h3.sub{font-size:14.5px;margin:10px 0 10px}
+.stepnav{display:flex;gap:10px;align-items:center;margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
+.stepnav .nx{margin-left:auto;min-width:140px}
+.pv{background:none;border:0;padding:0}
+.pv>p{display:none}
+.pvrow.solo{grid-template-columns:minmax(0,1fr)}
+.pv.one .phone{max-width:min(300px,calc((100vh - 220px) * .52))}
+.pv .step h3{justify-content:center}
+.pv.one .step h3 small{display:none}
+</style>
 <main class="grid">
 <div>
 
@@ -206,11 +253,12 @@ label.btn.up{cursor:pointer}
     <input data-k="ticket.bgUrl" placeholder="또는 이미지 주소 https://…" aria-label="입장권 배경 이미지 <small>(선택)</small> 주소">
     <small>행사 포스터·키 비주얼 등. 올리면 그라데이션 대신 이 이미지가 티켓 안쪽을 채웁니다(세로 이미지 권장). 글씨는 검정이라 밝은 이미지가 잘 읽혀요.</small><p class="note" style="margin-top:8px" id="iw-ticket" hidden></p></div>
   <div class="row" style="margin-bottom:14px"><input type="color" id="f-brand" data-k="colors.brand" aria-label="입장권 색"><span class="lbl">입장권 색 (티켓 그라데이션에 섞이는 색)</span></div>
+  <div class="f"><label for="t-lead">번호 아래 문장</label><textarea id="t-lead" data-k="ticket.lead"></textarea></div>
+  <details class="more"><summary>문구 더 바꾸기 <small>인사, 버튼 글자, 안내 문장, 입장 신호 시간</small></summary>
   <div class="two">
     <div class="f"><label for="t-hello">인사 (아래에 "○○○ 님")</label><input id="t-hello" data-k="ticket.hello"></div>
     <div class="f"><label for="t-button">입장 버튼</label><input id="t-button" data-k="ticket.button"></div>
   </div>
-  <div class="f"><label for="t-lead">번호 아래 문장</label><textarea id="t-lead" data-k="ticket.lead"></textarea></div>
   <div class="f"><label for="t-go">버튼 위 안내</label><textarea id="t-go" data-k="ticket.go"></textarea></div>
   <div class="f"><label for="t-qrgo">QR 위 안내 (QR 보여주기 방식일 때)</label><textarea id="t-qrgo" data-k="ticket.qrGo"></textarea></div>
   <div class="two">
@@ -220,6 +268,7 @@ label.btn.up{cursor:pointer}
   <div class="f"><label for="t-foot">맨 아래 작은 글씨</label><input id="t-foot" data-k="ticket.foot"></div>
   <div class="f"><label for="t-ask">명단에 없는 관객(현장·일행)에게 이름 묻는 문장</label><textarea id="t-ask" data-k="ticket.askName"></textarea></div>
   <div class="f"><label for="t-delay">입장 버튼 → 화면에 이름이 뜨기까지 (초)</label><input id="t-delay" type="number" min="0" max="60" step="0.5" data-k="timing.entryDelay"><small>관객이 문을 지나 화면 앞에 설 시간입니다.</small></div>
+  </details>
 </section>
 
 <section class="card" id="s-wide">
@@ -229,10 +278,6 @@ label.btn.up{cursor:pointer}
   <div class="lbl" style="margin-bottom:6px">화면 비율</div>
   <div class="row" style="margin-bottom:8px" id="ratio">
     <button data-w="1920" data-h="1080" data-fs="110">16:9</button><button data-w="1440" data-h="1080" data-fs="90">4:3</button>
-  </div>
-  <div class="two">
-    <div class="f"><label for="w-fs">글자 크기</label><input id="w-fs" type="number" min="20" max="400" data-k="wide.fontSize"></div>
-    <div class="f"><label for="w-hold">이름이 머무는 시간 (초)</label><input id="w-hold" type="number" min="2" max="120" step="0.5" data-k="timing.wideHold"></div>
   </div>
   <div class="f imgf" data-kind="idle"><label>프로젝션 배경 이미지 <small>(선택)</small></label>
     <div class="imgrow"><div class="thumb" id="th-idle"></div>
@@ -244,15 +289,21 @@ label.btn.up{cursor:pointer}
     <div class="f"><label for="i-ov">어둡게 <output id="o-ov"></output></label><input id="i-ov" type="range" min="0" max="90" step="5" data-k="idle.overlay"><small>배경이 밝아 글씨가 안 읽힐 때</small></div>
     <div class="f"><label for="i-bl">흐리게 <output id="o-bl"></output></label><input id="i-bl" type="range" min="0" max="40" step="1" data-k="idle.blur"><small>배경이 복잡할 때</small></div>
   </div>
-  <h3 style="font-size:15px;margin:18px 0 8px">아무도 입장하지 않을 때</h3>
+  <div class="f"><label for="i-verses">대기 중에 써지는 글 <small>— 아무도 입장하지 않을 때, 행사 타이틀 다음에 한 글자씩 나옵니다. 빈 줄로 장면을 나누고, 비우면 건너뜁니다.</small></label><textarea id="i-verses" data-k="idle.verses" data-t="verses" style="min-height:120px"></textarea></div>
+  <details class="more"><summary>세부 설정 <small>글자 크기, 이름이 머무는 시간, 대기 화면 순서</small></summary>
+  <div class="two">
+    <div class="f"><label for="w-fs">글자 크기</label><input id="w-fs" type="number" min="20" max="400" data-k="wide.fontSize"></div>
+    <div class="f"><label for="w-hold">이름이 머무는 시간 (초)</label><input id="w-hold" type="number" min="2" max="120" step="0.5" data-k="timing.wideHold"></div>
+  </div>
+  <h3 class="sub">아무도 입장하지 않을 때</h3>
   <p class="note">순서: 행사 타이틀 → 지금까지 입장한 사람 환영사 다시 보기 → 아래 글 → 처음으로. 누가 입장하면 어디서든 멈추고 그 사람을 맞이합니다.</p>
   <div class="two">
     <div class="f"><label for="i-ts">타이틀 보여주는 시간 (초)</label><input id="i-ts" type="number" min="5" max="600" data-k="idle.titleSeconds"></div>
     <div class="f"><label for="i-rs">다시 보기 한 사람당 (초)</label><input id="i-rs" type="number" min="2" max="60" data-k="idle.replaySeconds"></div>
   </div>
   <label class="chk"><input type="checkbox" data-k="idle.replay"> 입장한 사람 환영사 다시 보기</label>
-  <div class="f"><label for="i-verses">대기 중에 써지는 글 <small>— 아무도 입장하지 않을 때, 행사 타이틀 다음에 한 글자씩 나옵니다. 빈 줄로 장면을 나누고, 비우면 건너뜁니다.</small></label><textarea id="i-verses" data-k="idle.verses" data-t="verses" style="min-height:120px"></textarea></div>
   <div class="f"><label for="i-page">직접 만든 대기 영상 페이지 <small>(선택)</small></label><input id="i-page" data-k="idle.page" placeholder="예: intro.html"><small>이 폴더에 함께 올린 HTML 파일 이름을 쓰면 타이틀 대신 그 페이지가 나옵니다.</small></div>
+  </details>
 </section>
 
 
@@ -332,18 +383,18 @@ ol.check li{margin-bottom:4px}
 <aside class="pv" aria-label="미리보기">
   <p id="pvLead">실제처럼 이어집니다: 데스크에서 관객 누르기 → 입장권에서 입장하기 → 프로젝션에 이름.</p>
   <div class="pvrow">
-    <div class="step"><h3><span class="num">1</span>티켓 데스크 <small>스태프 휴대폰</small></h3><div class="phone"><iframe id="pvDesk" title="티켓 데스크 미리보기"></iframe></div></div>
-    <div class="arrow" aria-hidden="true">→</div>
-    <div class="step"><h3><span class="num">2</span>관객 입장권 <small>관객 휴대폰</small></h3><div class="phone"><iframe id="pvTicket" title="관객 입장권 미리보기"></iframe></div></div>
+    <div class="step" id="pvS1"><h3><span class="num">1</span>티켓 데스크 <small>스태프 휴대폰</small></h3><div class="phone"><iframe id="pvDesk" title="티켓 데스크 미리보기"></iframe></div></div>
+    <div class="arrow" id="pvA1" aria-hidden="true">→</div>
+    <div class="step" id="pvS2"><h3><span class="num">2</span>관객 입장권 <small>관객 휴대폰</small></h3><div class="phone"><iframe id="pvTicket" title="관객 입장권 미리보기"></iframe></div></div>
   </div>
-  <div class="down" aria-hidden="true">↓</div>
-  <div class="step"><h3><span class="num">3</span>프로젝션 화면 <small>프로젝터 · 미리보기는 명단 이름을 차례로 불러 반복합니다(명단이 없으면 예시 이름 3개)</small></h3><div class="screen" id="wideBox"><iframe id="pvWide" title="프로젝션 화면 미리보기"></iframe></div></div>
-  <div class="pvname"><button id="pvReload">미리보기 처음부터</button><span class="tag">명단이 비어 있으면 입장권은 이름 입력 화면부터 보입니다.</span></div>
+  <div class="down" id="pvA2" aria-hidden="true">↓</div>
+  <div class="step" id="pvS3"><h3><span class="num">3</span>프로젝션 화면 <small>프로젝터 · 미리보기는 명단 이름을 차례로 불러 반복합니다(명단이 없으면 예시 이름 3개)</small></h3><div class="screen" id="wideBox"><iframe id="pvWide" title="프로젝션 화면 미리보기"></iframe></div></div>
+  <div class="pvname"><button id="pvReload">미리보기 처음부터</button><span class="tag">명단이 비어 있으면 예시 이름(홍길동)으로 보여 줍니다.</span></div>
 </aside>
 </main>
 
-<script src="lib/qrcode.js?v=202612282254"></script>
-<script src="common.js?v=202612282254"></script>
+<script src="lib/qrcode.js?v=202612282312"></script>
+<script src="common.js?v=202612282312"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -751,7 +802,7 @@ const meaningful = c => c && ((c.title && c.title !== "행사 이름") || (c.ses
 function backupLocal(){ try { const cur = JSON.parse(localStorage.getItem(KEY) || "null"); if(meaningful(cur)) localStorage.setItem(PREV, JSON.stringify(cur)); } catch(e) {} }
 function readCfg(text){ const raw = JSON.parse(text), imgs = raw.images; delete raw.images; const c = upgrade(EW.merge(EW.DEFAULTS, raw)); loadedImgs = imgs ? { id: c.id, imgs } : null; if(!c.channelSecret) c.channelSecret = EW.rand(16); return c; }
 function enter(msg){
-  $("gate").hidden = true; save(); bindAll();
+  $("gate").hidden = true; save(); bindAll(); go(0, true);
   (async () => {
     if(loadedImgs && loadedImgs.id === cfg.id) for(const k in loadedImgs.imgs) await EW.img.put(cfg.id + ":" + k, loadedImgs.imgs[k]);
     loadedImgs = null; await syncPreviewImgs(); paintImgs();
@@ -819,6 +870,52 @@ $("runBar").hidden = DEMO;
 if(!DEMO) $("pvLead").innerHTML = "<b>내 행사 데이터로 미리 눌러 보기</b> — 데스크에서 관객 누르기 → 입장권에서 입장하기 → 프로젝션에 이름. 왼쪽에서 바꾸면 바로 반영됩니다.";
 $("mSetup").onclick = e => { e.preventDefault(); location.href = location.pathname; };
 $("rbMore").onclick = e => { e.preventDefault(); $("s-run").scrollIntoView({ behavior: "smooth" }); };
+// ---- 단계별 세팅: 한 번에 한 단계만, 오른쪽 미리보기도 그 단계에 맞는 화면만
+const STEPS = [
+  { ids: ["s-event"], t: "행사", d: "이름과 장소", pv: [2] },
+  { ids: ["s-sessions"], t: "회차·명단", d: "날짜와 관객 이름", pv: [1, 2] },
+  { ids: ["s-ticket"], t: "입장권", d: "관객 휴대폰 화면", pv: [2] },
+  { ids: ["s-wide"], t: "프로젝션", d: "공연장 화면", pv: [3] },
+  { ids: ["s-run", "s-file"], t: "실행", d: "기기 열기와 저장", pv: [1, 2, 3] }
+];
+let cur = 0, seenStep = new Set([0]);
+document.querySelector(".stepside").appendChild($("saveSt"));
+["rbStale", "rbLive"].forEach(id => $("s-run").insertBefore($(id), $("s-run").children[2]));
+function drawSteps(){
+  $("stepList").innerHTML = STEPS.map((x, i) => `<li${i === cur ? ' aria-current="step"' : ""}${seenStep.has(i) && i !== cur ? ' class="done"' : ""}><button type="button" data-step="${i}"><span class="n">${i + 1}</span><span class="t">${x.t}</span></button></li>`).join("");
+  $("stepList").querySelectorAll("button").forEach(b => b.onclick = () => go(+b.dataset.step));
+}
+function go(i, noScroll){
+  cur = Math.max(0, Math.min(STEPS.length - 1, i)); seenStep.add(cur);
+  STEPS.forEach((x, k) => x.ids.forEach(id => { $(id).hidden = k !== cur; }));
+  const st = STEPS[cur], one = st.pv.length === 1;
+  [1, 2, 3].forEach(n => { $("pvS" + n).hidden = !st.pv.includes(n); });
+  $("pvA1").hidden = !(st.pv.includes(1) && st.pv.includes(2)); $("pvA2").hidden = !(st.pv.includes(3) && st.pv.length > 1);
+  document.querySelector(".pvrow").hidden = !st.pv.includes(1) && !st.pv.includes(2);
+  document.querySelector(".pvrow").classList.toggle("solo", !(st.pv.includes(1) && st.pv.includes(2)));
+  document.querySelector(".pv").classList.toggle("one", one);
+  drawSteps();
+  try { sessionStorage.setItem("ew-step", cur); } catch(e) {}
+  if(!noScroll) scrollTo({ top: 0, behavior: "smooth" });
+}
+STEPS.forEach((x, i) => {
+  const sec = $(x.ids[0]);
+  const head = document.createElement("p"); head.className = "stephead"; head.textContent = `${i + 1} / ${STEPS.length} · ${x.d}`;
+  sec.insertBefore(head, sec.firstChild);
+  const last = $(x.ids[x.ids.length - 1]);
+  const nav = document.createElement("div"); nav.className = "stepnav";
+  nav.innerHTML = (i ? `<button type="button" class="pv-prev">← 이전</button>` : "") + (i < STEPS.length - 1 ? `<button type="button" class="pri nx">다음 · ${STEPS[i + 1].t} →</button>` : "");
+  last.appendChild(nav);
+  nav.querySelector(".pv-prev") && (nav.querySelector(".pv-prev").onclick = () => go(i - 1));
+  nav.querySelector(".nx") && (nav.querySelector(".nx").onclick = () => go(i + 1));
+});
+// 다른 곳의 #s-… 링크는 그 단계로 이동
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest('a[href^="#s-"]'); if(!a) return;
+  const id = a.getAttribute("href").slice(1), k = STEPS.findIndex(x => x.ids.includes(id));
+  if(k >= 0){ e.preventDefault(); go(k); }
+});
+go((() => { try { return +sessionStorage.getItem("ew-step") || 0; } catch(e){ return 0; } })(), true);
 cfg = load(); EW.use(cfg); bindAll();
 build().then(previews);
 if(!DEMO) showGate();
