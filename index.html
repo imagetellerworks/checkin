@@ -62,10 +62,11 @@ a:focus-visible,button:focus-visible{outline:2px solid #677e66;outline-offset:5p
 </div></header>
 
 <style>
-.hero{padding:clamp(40px,7vh,90px) 0 70px}
+.hero{padding:clamp(40px,7vh,90px) 0 35px}
+#why{padding-top:42px}
 .hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:center}
 @media(max-width:880px){
-  .hero{padding:0 0 56px;overflow:hidden}
+  .hero{padding:0 0 28px;overflow:hidden}
   .hero .in{grid-template-columns:1fr;position:relative}
   .hero .heroviz{position:absolute;left:0;right:0;top:0;z-index:0}
   .hero .heroviz .deck{height:430px}
@@ -129,7 +130,6 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(50px,6.4vw,96px);lin
   </div>
   <div class="heroviz">
     <div class="deck" id="deck" aria-label="여러 행사의 모바일 입장권 예시. 끌어서 넘겨 보세요." role="img"></div>
-    <div class="deckcap"><span id="cap" aria-hidden="true"></span><span>Drag to explore</span></div>
   </div>
 </div></section>
 
