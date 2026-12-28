@@ -42,17 +42,24 @@ html.idlecursor,html.idlecursor body{cursor:none}
 </div>
 <div id="status">● 연결 중</div>
 <div id="hint">전체화면: F 키 또는 화면 더블클릭 · T 테스트 · R 입장 기록 비우기</div>
-<script src="common.js?v=202612282245"></script>
+<script src="common.js?v=202612282248"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
 const stage = $("stage"), text = $("text"), card = $("card"), frame = $("frame"), verse = $("verse"), status = $("status");
 const SPEED = 70, VERSE_SPEED = 110;
 let E, queue = [], seen = new Set(), busy = false, count = 0, cycleRun = 0, entered = [];
+let idleImg = "";
+const cssUrl = s => `url("${s.replace(/"/g, "%22")}")`;
+async function loadBg(){
+  idleImg = await EW.bgSrc("idle");
+  card.style.background = idleImg ? `center/cover no-repeat ${cssUrl(idleImg)}` : "";
+}
 
 function setTheme(i){
   const t = E.colors.themes[i % E.colors.themes.length] || ["#000","#fff","#fff"];
   stage.style.setProperty("--bgc", t[0]); stage.style.setProperty("--fgc", t[1]); stage.style.setProperty("--nm", t[2]);
+  stage.style.backgroundImage = "";
 }
 function remember(name){
   if(entered.includes(name)) return;
@@ -81,6 +88,7 @@ async function idleCycle(){
     if(E.idle.verses.length){
       showIdle(false); text.innerHTML = "";
       stage.style.setProperty("--bgc", E.colors.idleBg);
+      if(idleImg){ stage.style.backgroundImage = cssUrl(idleImg); stage.style.backgroundSize = "cover"; stage.style.backgroundPosition = "center"; }
       for(const v of E.idle.verses){
         verse.classList.remove("out");
         if(!await EW.type(verse, [[v, 0]], VERSE_SPEED, alive)) return;
@@ -153,11 +161,13 @@ function apply(){
   $("cTitle").textContent = E.title;
   $("cSub").textContent = [E.subtitle, E.venue].filter(Boolean).join(" · ");
   frame.hidden = !E.idle.page; card.hidden = !!E.idle.page;
+  loadBg();
   document.title = E.title + " 프로젝션 화면";
 }
 (async () => {
   E = await EW.load("wide");
   apply();
+  if(EW.img.bc) EW.img.bc.addEventListener("message", loadBg);
   setTheme(0);
   try { entered = JSON.parse(EW.get("entered-names") || "[]"); } catch(e) {}
   if(!EW.configured) status.textContent = "● 설정 없음 — 대시보드에서 열어 주세요";

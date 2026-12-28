@@ -20,11 +20,12 @@
       after: "안으로 들어오세요. 기다리고 있었어요.",
       foot: "이 화면이 입장권입니다 · 행사 중 다시 열 수 있어요",
       askName: "입장권을 만들기 위해\n이름을 알려주세요.",
+      bgUrl: "", bgLocal: false,   // 배경 이미지: 주소(관객 휴대폰에서 보임) 또는 이 컴퓨터에 올린 이미지(미리보기용)
       mode: "button",           // button = 관객이 입장하기를 누름, qr = 관객이 QR을 보여 주고 스태프가 데스크에서 출력
       qrGo: "입구에서 스태프에게\n이 화면을 보여 주세요."
     },
     wide: { width: 1920, height: 1080, text: "환영합니다, {name} 님,\n오늘 함께해 주셔서 고맙습니다!", fontSize: 110 },
-    idle: { page: "", titleSeconds: 15, replay: true, replaySeconds: 8, verses: ["오늘 이 자리에\n와 주셔서 고맙습니다."] },
+    idle: { page: "", bgUrl: "", bgLocal: false, titleSeconds: 15, replay: true, replaySeconds: 8, verses: ["오늘 이 자리에\n와 주셔서 고맙습니다."] },
     timing: { entryDelay: 5, wideHold: 16.5 },
     colors: {
       brand: "#2c00ff",
@@ -230,6 +231,21 @@
       if (!self.qrcode) return "";
       const q = qrcode(0, "L"); q.addData(text); q.make();
       return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    },
+    // 배경 이미지: 이 컴퓨터(브라우저)의 IndexedDB에만 저장. 링크·신호로는 보내지 않음
+    img: {
+      _db() { return new Promise((ok, no) => { const r = indexedDB.open("ew-images", 1); r.onupgradeneeded = () => r.result.createObjectStore("i"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); },
+      async _tx(mode, fn) { const db = await this._db(); return new Promise((ok, no) => { const tx = db.transaction("i", mode), q = fn(tx.objectStore("i")); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => no(tx.error); }); },
+      get(key) { return this._tx("readonly", s => s.get(key)).catch(() => null); },
+      put(key, v) { return this._tx("readwrite", s => v ? s.put(v, key) : s.delete(key)).catch(() => {}); },
+      bc: ("BroadcastChannel" in self) ? new BroadcastChannel("ew-img") : null
+    },
+    // 화면에 쓸 배경: 주소가 있으면 주소, 아니면 이 컴퓨터에 올린 이미지(preview면 preview 칸)
+    async bgSrc(kind) {
+      const E = W.E, o = E[kind] || {};
+      if (o.bgUrl) return o.bgUrl;
+      if (!o.bgLocal) return "";
+      return (await W.img.get((W.preview ? "preview" : E.id) + ":" + kind)) || (await W.img.get(E.id + ":" + kind)) || "";
     },
     rand(n) { const a = "abcdefghjkmnpqrstuvwxyz23456789"; let s = ""; const r = crypto.getRandomValues(new Uint8Array(n)); r.forEach(x => s += a[x % a.length]); return s; }
   };

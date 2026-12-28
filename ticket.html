@@ -119,8 +119,8 @@ input{font:inherit;font-size:20px;font-weight:700;width:100%;padding:14px;border
 </article>
 <p class="foot" id="foot"></p>
 
-<script src="lib/qrcode.js?v=202612282245"></script>
-<script src="common.js?v=202612282245"></script>
+<script src="lib/qrcode.js?v=202612282248"></script>
+<script src="common.js?v=202612282248"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -224,6 +224,8 @@ async function boot(){
   code = EW.head.split("/")[0];
   document.documentElement.style.setProperty("--brand", E.colors.brand);
   document.title = E.title + " 입장권";
+  const paintBg = async () => { const s = await EW.bgSrc("ticket"); $("tk").style.background = s ? `center/cover no-repeat url("${s.replace(/"/g, "%22")}")` : ""; };
+  paintBg(); if(EW.img.bc) EW.img.bc.addEventListener("message", paintBg);
   EW.epoch(["entered-"]);
   if(E.name && code && (EW.preview || !nameFor(code))) EW.set("name-" + code, E.name);
   if(EW.preview){ EW.del("entered-" + code); if(!E.name) EW.del("name-" + code); }   // 미리보기는 늘 입장 전 상태로

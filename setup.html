@@ -148,6 +148,12 @@ button.danger{color:var(--warn);border-color:currentColor}
 .scard textarea{min-height:96px}
 .ssum{font-size:12.5px;color:var(--sub)}
 .ssum b{color:var(--ink)}
+.imgrow{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.thumb{width:92px;height:92px;border-radius:9px;border:1px dashed var(--line);background:var(--bg) center/cover no-repeat;flex:none;display:grid;place-items:center;font-size:11.5px;color:var(--sub)}
+.thumb:not(.on)::after{content:"없음"}
+.thumb.on{border-style:solid}
+.imgctl{display:flex;gap:8px;flex-wrap:wrap}
+label.btn.up{cursor:pointer}
 .themes{display:grid;gap:8px;margin-bottom:14px}
 .theme{display:flex;gap:8px;align-items:center}
 .theme .sw{flex:1;height:44px;border-radius:9px;display:flex;align-items:center;padding:0 12px;font-weight:700;font-size:14px;border:1px solid var(--line)}
@@ -186,6 +192,12 @@ button.danger{color:var(--warn);border-color:currentColor}
       <option value="qr">QR 보여주기 — 관객이 QR을 보여 주면 스태프가 데스크에서 '프로젝션 출력'</option>
     </select>
     <small>입장권 아래쪽(떼어지는 부분)에 입장하기 버튼이 들어갈지, QR 코드가 들어갈지 정합니다.</small></div>
+  <div class="f imgf" data-kind="ticket"><label>입장권 배경 이미지 <small>(선택)</small></label>
+    <div class="imgrow"><div class="thumb" id="th-ticket"></div>
+      <div class="imgctl"><label class="btn up">이미지 올리기<input type="file" accept="image/*" data-img="ticket" hidden></label>
+        <button type="button" data-imgdel="ticket">지우기</button></div></div>
+    <input data-k="ticket.bgUrl" placeholder="또는 이미지 주소 https://…" aria-label="입장권 배경 이미지 <small>(선택)</small> 주소">
+    <small>행사 포스터·키 비주얼 등. 올리면 그라데이션 대신 이 이미지가 티켓 안쪽을 채웁니다(세로 이미지 권장). 글씨는 검정이라 밝은 이미지가 잘 읽혀요.</small><p class="note" style="margin-top:8px" id="iw-ticket" hidden></p></div>
   <div class="row" style="margin-bottom:14px"><input type="color" id="f-brand" data-k="colors.brand" aria-label="입장권 색"><span class="lbl">입장권 색 (티켓 그라데이션에 섞이는 색)</span></div>
   <div class="two">
     <div class="f"><label for="t-hello">인사 (아래에 "○○○ 님")</label><input id="t-hello" data-k="ticket.hello"></div>
@@ -220,6 +232,12 @@ button.danger{color:var(--warn);border-color:currentColor}
   <div class="themes" id="themes"></div>
   <h3 style="font-size:15px;margin:18px 0 8px">아무도 입장하지 않을 때</h3>
   <p class="note">순서: 행사 타이틀 → 지금까지 입장한 사람 환영사 다시 보기 → 아래 글 → 처음으로. 누가 입장하면 어디서든 멈추고 그 사람을 맞이합니다.</p>
+  <div class="f imgf" data-kind="idle"><label>대기 화면 배경 이미지 <small>(선택)</small></label>
+    <div class="imgrow"><div class="thumb" id="th-idle"></div>
+      <div class="imgctl"><label class="btn up">이미지 올리기<input type="file" accept="image/*" data-img="idle" hidden></label>
+        <button type="button" data-imgdel="idle">지우기</button></div></div>
+    <input data-k="idle.bgUrl" placeholder="또는 이미지 주소 https://…" aria-label="대기 화면 배경 이미지 <small>(선택)</small> 주소">
+    <small>타이틀과 아래 글이 나올 때 바탕으로 깔립니다(16:9 가로 이미지 권장). 이미지가 없으면 아래 색을 씁니다.</small><p class="note" style="margin-top:8px" id="iw-idle" hidden></p></div>
   <div class="row" style="margin-bottom:14px">
     <input type="color" data-k="colors.idleBg" aria-label="대기 바탕색"><input type="color" data-k="colors.idleText" aria-label="대기 글씨색"><span class="lbl">대기 화면 바탕 · 글씨</span>
   </div>
@@ -319,8 +337,8 @@ ol.check li{margin-bottom:4px}
 </aside>
 </main>
 
-<script src="lib/qrcode.js?v=202612282245"></script>
-<script src="common.js?v=202612282245"></script>
+<script src="lib/qrcode.js?v=202612282248"></script>
+<script src="common.js?v=202612282248"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -377,6 +395,7 @@ function bindAll(){
     else el.value = v == null ? "" : v;
   });
   renderSessions(); renderThemes(); markRatio();
+  syncPreviewImgs().then(paintImgs);
 }
 document.addEventListener("input", e => {
   const el = e.target; if(!el.dataset || !el.dataset.k) return;
@@ -633,6 +652,47 @@ const FS = "showSaveFilePicker" in window;
 let fileHandle = null, dirty = false, lastSaved = 0, saveErr = false, writeT = 0;
 const JTYPE = [{ description: "입장 설정 파일", accept: { "application/json": [".json"] } }];
 const suggested = () => (cfg.title && cfg.title !== "행사 이름" ? cfg.title : "새행사").replace(/[\\/:*?"<>|\s]+/g, "_") + "_입장설정.json";
+// ---- 배경 이미지: 이 컴퓨터(IndexedDB)와 설정 파일에만 저장. 링크·신호에는 담지 않음
+const IMG_MAX = { ticket: 1200, idle: 1920 };
+function shrink(file, max){
+  return new Promise((ok, no) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", .86)); };
+    im.onerror = () => { URL.revokeObjectURL(u); no(); }; im.src = u;
+  });
+}
+async function putImg(kind, data){
+  await EW.img.put(cfg.id + ":" + kind, data); await EW.img.put("preview:" + kind, data);
+  if(EW.img.bc) EW.img.bc.postMessage({ id: cfg.id, kind });
+}
+async function syncPreviewImgs(){ for(const k of ["ticket", "idle"]) await EW.img.put("preview:" + k, cfg[k].bgLocal ? await EW.img.get(cfg.id + ":" + k) : null); if(EW.img.bc) EW.img.bc.postMessage({}); }
+async function paintImgs(){
+  for(const k of ["ticket", "idle"]){
+    const th = $("th-" + k), src = cfg[k].bgUrl || (cfg[k].bgLocal ? await EW.img.get(cfg.id + ":" + k) : "");
+    th.style.backgroundImage = src ? `url("${src.replace(/"/g, "%22")}")` : ""; th.classList.toggle("on", !!src); th.textContent = src ? "" : "";
+    const w = $("iw-" + k);
+    w.hidden = !(k === "ticket" && cfg.ticket.bgLocal && !cfg.ticket.bgUrl);
+    w.textContent = "올린 이미지는 이 컴퓨터의 미리보기에서만 보여요. 관객 휴대폰에서도 보이게 하려면 이미지를 인터넷에 올린 뒤 그 주소를 위 칸에 넣어 주세요(주소가 있으면 주소가 우선).";
+  }
+}
+document.querySelectorAll("[data-img]").forEach(inp => inp.onchange = async () => {
+  const k = inp.dataset.img, f = inp.files[0]; inp.value = ""; if(!f) return;
+  try { const d = await shrink(f, IMG_MAX[k]); await putImg(k, d); cfg[k].bgLocal = true; paintImgs(); changed(); }
+  catch(e){ alert("이 이미지는 열 수 없어요. JPG·PNG 파일로 다시 올려 주세요."); }
+});
+document.querySelectorAll("[data-imgdel]").forEach(b => b.onclick = async () => {
+  const k = b.dataset.imgdel; await putImg(k, null); cfg[k].bgLocal = false; cfg[k].bgUrl = "";
+  const u = document.querySelector(`[data-k="${k}.bgUrl"]`); if(u) u.value = ""; paintImgs(); changed();
+});
+document.addEventListener("input", e => { if(e.target.dataset && /\.bgUrl$/.test(e.target.dataset.k || "")) paintImgs(); });
+async function fileText(){
+  const images = {};
+  for(const k of ["ticket", "idle"]) if(cfg[k].bgLocal){ const d = await EW.img.get(cfg.id + ":" + k); if(d) images[k] = d; }
+  return JSON.stringify(Object.keys(images).length ? Object.assign({}, cfg, { images }) : cfg, null, 2);
+}
+let loadedImgs = null;
 function idb(mode, fn){
   return new Promise((ok, no) => {
     const r = indexedDB.open("ew-files", 1);
@@ -645,13 +705,13 @@ const rememberHandle = h => idb("readwrite", st => st.put(h, "last")).catch(() =
 const recentHandle = () => idb("readonly", st => st.get("last")).catch(() => null);
 async function writeFile(){
   if(!fileHandle) return false;
-  try { const w = await fileHandle.createWritable(); await w.write(JSON.stringify(cfg, null, 2)); await w.close(); dirty = false; saveErr = false; lastSaved = Date.now(); }
+  try { const w = await fileHandle.createWritable(); await w.write(await fileText()); await w.close(); dirty = false; saveErr = false; lastSaved = Date.now(); }
   catch(e){ saveErr = true; }
   saveState(); return !saveErr;
 }
-function downloadFile(){
+async function downloadFile(){
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" }));
+  a.href = URL.createObjectURL(new Blob([await fileText()], { type: "application/json" }));
   a.download = suggested(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   dirty = false; lastSaved = Date.now(); saveState();
 }
@@ -683,9 +743,13 @@ addEventListener("beforeunload", e => { if(!DEMO && dirty && !fileHandle){ e.pre
 const PREV = KEY + "-prev";
 const meaningful = c => c && ((c.title && c.title !== "행사 이름") || (c.sessions || []).some(x => (x.names || []).length));
 function backupLocal(){ try { const cur = JSON.parse(localStorage.getItem(KEY) || "null"); if(meaningful(cur)) localStorage.setItem(PREV, JSON.stringify(cur)); } catch(e) {} }
-function readCfg(text){ const c = upgrade(EW.merge(EW.DEFAULTS, JSON.parse(text))); if(!c.channelSecret) c.channelSecret = EW.rand(16); return c; }
+function readCfg(text){ const raw = JSON.parse(text), imgs = raw.images; delete raw.images; const c = upgrade(EW.merge(EW.DEFAULTS, raw)); loadedImgs = imgs ? { id: c.id, imgs } : null; if(!c.channelSecret) c.channelSecret = EW.rand(16); return c; }
 function enter(msg){
-  $("gate").hidden = true; save(); bindAll(); build().then(() => previews(true));
+  $("gate").hidden = true; save(); bindAll();
+  (async () => {
+    if(loadedImgs && loadedImgs.id === cfg.id) for(const k in loadedImgs.imgs) await EW.img.put(cfg.id + ":" + k, loadedImgs.imgs[k]);
+    loadedImgs = null; await syncPreviewImgs(); paintImgs();
+  })().then(build).then(() => previews(true));
   dirty = !fileHandle && !lastSaved; saveState();
   if(msg) $("fileMsg").textContent = msg;
 }
