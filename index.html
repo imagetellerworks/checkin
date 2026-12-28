@@ -58,17 +58,31 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(50px,6.4vw,96px);lin
 .deck{position:relative;height:clamp(420px,52vw,560px);perspective:1300px;touch-action:pan-y;cursor:grab;overflow:hidden;
   mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);-webkit-mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%)}
 .deck.drag{cursor:grabbing}
-.tk{position:absolute;left:50%;top:50%;width:clamp(168px,17vw,214px);aspect-ratio:9/17;margin:0;background:var(--base);color:var(--fg);border-radius:18px;overflow:hidden;
-  display:flex;flex-direction:column;box-shadow:0 22px 40px -24px rgba(48,46,35,.5);will-change:transform,opacity;backface-visibility:hidden;user-select:none;text-align:center}
-.tk .band{padding:14px 10px 0;font-size:9px;font-weight:700;letter-spacing:.16em;opacity:.7}
-.tk .orb{flex:0 0 48%;display:flex;align-items:center;justify-content:center}
-.tk .no{font-family:var(--serif);font-style:italic;font-size:46px;line-height:1;letter-spacing:-.04em;margin:0;color:var(--nc)}
-.tk .body{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:0 16px 16px}
-.tk .hi{font-size:14px;font-weight:700;line-height:1.35;margin:0}
-.tk .ld{font-size:10.5px;line-height:1.5;margin:0;opacity:.75}
-.tk .btn{display:block;border-radius:30px;background:var(--fg);color:var(--base);font-size:11px;font-weight:700;padding:9px 0;margin-top:2px}
-.tk .word{font-size:8.5px;letter-spacing:.12em;opacity:.5;margin:0}
+.tk{position:absolute;left:50%;top:50%;width:clamp(176px,17.5vw,220px);aspect-ratio:9/17;margin:0;color:var(--fg);
+  filter:drop-shadow(0 18px 22px rgba(30,28,22,.28));will-change:transform,opacity;backface-visibility:hidden;user-select:none}
+.tk .pass{position:absolute;inset:0;display:flex;flex-direction:column;text-align:left;background:var(--grad)}
+.tk .top{padding:14px 13px 0;position:relative}
+.tk .bd{display:inline-block;background:var(--fg);color:var(--inv);font:700 9.5px/1 ui-monospace,Menlo,monospace;padding:5px 6px;letter-spacing:.02em}
+.tk .ci{position:absolute;right:9px;top:14px;writing-mode:vertical-rl;font-size:7.5px;font-weight:800;letter-spacing:.2em}
+.tk .hi{font-size:10px;font-weight:600;margin:14px 0 0}
+.tk .nm{font-size:30px;font-weight:900;letter-spacing:-.05em;line-height:1.05;margin:2px 0 0}
+.tk .nm small{font-size:12px;font-weight:700;letter-spacing:0;margin-left:3px}
+.tk .rl{height:1.5px;background:var(--fg);margin:10px 0 7px}
+.tk .tt{font-size:12px;font-weight:600;font-style:italic;margin:0 0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk .gr{display:grid;grid-template-columns:1fr auto;gap:5px 6px;font-size:6.5px;line-height:1.35}
+.tk .gr b{display:block;font-weight:800;letter-spacing:.08em}
+.tk .gr span{opacity:.65}.tk .gr .r{text-align:right}
+.tk .gr .n{font:700 13px/1 ui-monospace,Menlo,monospace;opacity:1}
+.tk .ld{font-size:8.5px;font-weight:600;line-height:1.5;margin:9px 0 0}
+.tk .cut{margin:auto 13px 0;border-top:1.5px dashed var(--fg);opacity:.3}
+.tk .stub{flex:0 0 33%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:0 13px 16px}
+.tk .go{font-size:7.5px;font-weight:600;line-height:1.45;text-align:center;margin:0}
+.tk .btn{align-self:stretch;text-align:center;border-radius:7px;background:var(--fg);color:var(--inv);font-size:10px;font-weight:800;padding:9px 0}
+.tk .qr{background:#fff;border-radius:5px;padding:5px;width:46%;aspect-ratio:1}
+.tk .qr svg{display:block;width:100%;height:100%}
+.tk .word{font-size:6.5px;letter-spacing:.14em;opacity:.55;margin:0}
 .deckcap{display:flex;justify-content:space-between;gap:16px;font-size:10px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-top:8px}
+.deckcap span:last-child{white-space:nowrap}
 .deckcap span:first-child{letter-spacing:.05em;text-transform:none;font-size:12.5px;color:var(--ink)}
 </style>
 <section class="hero"><div class="in">
@@ -84,7 +98,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(50px,6.4vw,96px);lin
     <div class="rule"></div>
     <p class="support"><b>제작 및 배포</b> 안지인<br><b>후원</b> 서울문화재단, 서울시<br>2026 서울문화재단 &lt;RE:SEARCH&gt;</p>
   </div>
-  <div class="scene">
+  <div class="heroviz">
     <div class="deck" id="deck" aria-label="여러 행사의 모바일 입장권 예시. 끌어서 넘겨 보세요." role="img"></div>
     <div class="deckcap"><span id="cap"></span><span>Drag to explore</span></div>
   </div>
@@ -282,6 +296,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(50px,6.4vw,96px);lin
   <span class="r"><a href="운영안내서.docx">운영안내서 (Word)</a><a href="https://github.com/imagetellerworks/checkin" target="_blank" rel="noopener">GitHub</a></span>
 </div></footer>
 
+<script src="lib/qrcode.js?v=202612282231"></script>
 <script>
 {
   // 첫 화면: 여러 행사의 모바일 입장권이 펼쳐져 흘러감 (끌어서 넘기기)
@@ -298,30 +313,51 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(50px,6.4vw,96px);lin
     { t: "한밤의 우체국", p: "tender", w: "tender", hi: "편지가 도착했어요,", ld: "{no}번째 편지의\n주인을 찾았습니다.", n: "정다온", no: 124 }
   ];
   const dark = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + (n >> 8 & 255) * .587 + (n & 255) * .114) < 128; };
-  // 빛망울: 작은 층이 위로. r·soft는 Mindful Day 값, 카드 폭에 맞춰 키움
-  function orb(el, pal){
-    const W = el.offsetWidth || 200, H = el.offsetHeight || 380, R = W * 1.25, cy = H * .26 + 14;
-    const g = pal.L.slice().reverse().map(([c, r, soft, a]) => {
-      const rgb = c.join(","), out = r * R, inner = out * (1 - soft);
-      return `radial-gradient(circle at 50% ${cy}px, rgba(${rgb},${a}) 0, rgba(${rgb},${a}) ${inner.toFixed(1)}px, rgba(${rgb},0) ${out.toFixed(1)}px)`;
-    });
-    el.style.background = g.join(",") + "," + pal.bg;
+  // 보딩패스 프레임: 안쪽은 Mindful Day 빛망울 그라데이션, 톱니·옆 홈은 투명
+  function grad(pal){
+    const P = [["0% 34%", 110, 70], ["100% 12%", 95, 60], ["96% 98%", 90, 58], ["28% 74%", 80, 55]];
+    const L = pal.L, dk = dark(pal.bg);
+    const g = P.map(([at, w, h], i) => { const [c, , , a] = L[(i + 1) % L.length]; return `radial-gradient(${w}% ${h}% at ${at}, rgba(${c.join(",")},${dk ? a * .8 : a}) 0%, rgba(${c.join(",")},0) 70%)`; });
+    const b0 = L[0][0].join(","), b2 = L[2][0].join(",");
+    g.push(dk ? `linear-gradient(160deg, ${pal.bg}, rgb(${L[3][0].join(",")}))` : `linear-gradient(160deg, rgb(${b0}), rgb(${b2}) 140%)`);
+    return g.join(",");
+  }
+  function frame(el){
+    const p = el.firstChild, w = p.offsetWidth, h = p.offsetHeight; if(!w) return;
+    const cut = p.querySelector(".cut"), cy = cut.offsetTop;
+    const r = 12, s = 6, gap = 18, n = 11, cnt = Math.max(3, Math.floor((w - 2 * r - 12) / gap)), xs = (w - (cnt - 1) * gap) / 2;
+    let d = `M${r} 0`;
+    for(let i = 0; i < cnt; i++){ const x = xs + i * gap; d += ` L${x - s} 0 A${s} ${s} 0 0 0 ${x + s} 0`; }
+    d += ` L${w - r} 0 A${r} ${r} 0 0 1 ${w} ${r} L${w} ${cy - n} A${n} ${n} 0 0 0 ${w} ${cy + n} L${w} ${h - r} A${r} ${r} 0 0 1 ${w - r} ${h}`;
+    for(let i = cnt - 1; i >= 0; i--){ const x = xs + i * gap; d += ` L${x + s} ${h} A${s} ${s} 0 0 0 ${x - s} ${h}`; }
+    d += ` L${r} ${h} A${r} ${r} 0 0 1 0 ${h - r} L0 ${cy + n} A${n} ${n} 0 0 0 0 ${cy - n} L0 ${r} A${r} ${r} 0 0 1 ${r} 0 Z`;
+    p.style.clipPath = `path("${d}")`;
+  }
+  function qr(text){
+    const q = qrcode(0, "L"); q.addData(text); q.make();
+    const n = q.getModuleCount(); let d = "";
+    for(let y = 0; y < n; y++) for(let x = 0; x < n; x++) if(q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+    return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${d}" fill="#111214"/></svg>`;
   }
   const deck = document.getElementById("deck"), cap = document.getElementById("cap");
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const cards = T.map(d => {
+  const cards = T.map((d, i) => {
     const pal = PAL[d.p], dk = dark(pal.bg);
     const el = document.createElement("figure"); el.className = "tk";
-    el.style.setProperty("--base", pal.bg); el.style.setProperty("--fg", dk ? "#f4f2f7" : "#1d1f1b"); el.style.setProperty("--nc", dk ? "#ffffff" : "#1d1f1b");
-    el.innerHTML = `<div class="band">${esc(d.t)}</div><div class="orb"><p class="no">${d.no}</p></div><div class="body">
-      <p class="hi">${esc(d.hi)}<br>${esc(d.n)} 님</p>
-      <p class="ld">${esc(d.ld.replace("{no}", d.no)).replace(/\n/g, "<br>")}</p>
-      <span class="btn">입장하기</span><p class="word">${esc(d.w)} · ${esc(pal.ko)}</p></div>`;
-    el._pal = pal;
+    el.style.setProperty("--grad", grad(pal)); el.style.setProperty("--fg", dk ? "#f4f2f7" : "#111214"); el.style.setProperty("--inv", dk ? "#111214" : "#ffffff");
+    const stub = i % 2
+      ? `<p class="go">입구에서 스태프에게<br>이 화면을 보여 주세요.</p><div class="qr">${qr("https://imagetellerworks.github.io/checkin/ticket.html#" + d.no)}</div>`
+      : `<p class="go">입구에 도착하면<br>아래 버튼을 눌러 입장하세요.</p><span class="btn">입장하기</span><p class="word">${esc(d.w)} · ${esc(pal.ko)}</p>`;
+    el.innerHTML = `<div class="pass"><div class="top"><span class="bd">No.${d.no}</span><span class="ci">CHECK-IN</span>
+      <p class="hi">${esc(d.hi)}</p><p class="nm">${esc(d.n)}<small>님</small></p><div class="rl"></div>
+      <p class="tt">${esc(d.t)}*</p>
+      <div class="gr"><div><b>회차</b><span>1회차</span></div><div class="r"><b>NO.</b><span class="n">${d.no}</span></div></div>
+      <p class="ld">${esc(d.ld.replace("{no}", d.no)).replace(/\n/g, "<br>")}</p></div>
+      <div class="cut"></div><div class="stub">${stub}</div></div>`;
     deck.appendChild(el); return el;
   });
-  const paint = () => cards.forEach(el => orb(el, el._pal));
-  addEventListener("resize", paint); requestAnimationFrame(paint);
+  const paint = () => cards.forEach(frame);
+  addEventListener("resize", paint); requestAnimationFrame(paint); document.fonts && document.fonts.ready.then(paint);
   const N = cards.length, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let pos = 0, vel = still ? 0 : 0.0016, drag = null, lastFront = -1;
   function layout(){
