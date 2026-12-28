@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#eeece7">
-<title>Check-in — 관객 입장 시스템</title>
+<title>Theater Check-in — 관객 입장 시스템</title>
 <meta name="description" content="관객이 문을 열면, 극장이 이름을 불러 줍니다. 티켓 데스크·모바일 입장권·환영 프로젝션으로 이어지는 관객 입장 시스템. 2026 서울문화재단 <RE:SEARCH> 작업의 일환으로 공개하는 오픈소스.">
-<meta property="og:title" content="Check-in — 관객 입장 시스템">
+<meta property="og:title" content="Theater Check-in — 관객 입장 시스템">
 <meta property="og:description" content="관객이 문을 열면, 극장이 이름을 불러 줍니다. 2026 서울문화재단 <RE:SEARCH> 오픈소스.">
 <link rel="stylesheet" href="assets/fonts/serif.css?v=1">
 <style>
@@ -35,15 +35,15 @@ a:focus-visible,button:focus-visible{outline:2px solid #677e66;outline-offset:5p
 .mast nav a:hover{color:var(--ink)}
 </style>
 <header class="mast"><div class="in">
-  <span class="brand">Check-in</span>
+  <span class="brand">Theater Check-in</span>
   <nav aria-label="바로가기"><a href="#how">작동 방식</a><a href="#why">쓰임</a><a href="#used">사용된 곳</a><a href="https://github.com/imagetellerworks/checkin" target="_blank" rel="noopener">GitHub</a></nav>
 </div></header>
 
 <style>
-.hero{padding:clamp(48px,9vh,110px) 0 70px}
+.hero{padding:clamp(40px,7vh,90px) 0 70px}
 .hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:center}
 @media(max-width:880px){.hero .in{grid-template-columns:1fr}}
-h1{font-family:var(--serif);font-weight:400;font-size:clamp(52px,7vw,104px);line-height:.98;letter-spacing:-.055em;margin:22px 0 26px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(50px,6.4vw,96px);line-height:.98;letter-spacing:-.055em;margin:0 0 26px}
 .lead{font-size:clamp(19px,2.2vw,24px);line-height:1.5;margin:0 0 14px;letter-spacing:-.01em}
 .copy{color:#5f615a;margin:0;max-width:44ch}
 .support{font-size:12.5px;letter-spacing:.02em;color:var(--muted);line-height:1.9}
@@ -73,8 +73,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(52px,7vw,104px);line
 </style>
 <section class="hero"><div class="in">
   <div>
-    <p class="eyebrow">Open source · 2026 서울문화재단 &lt;RE:SEARCH&gt;</p>
-    <h1><em>Check</em>-in</h1>
+    <h1>Theater<br><em>Check</em>-in</h1>
     <p class="lead">관객이 문을 열면,<br>극장이 이름을 불러 줍니다.</p>
     <p class="copy" style="margin-bottom:12px">종이 티켓 대신, 조금 더 특별하게 관객을 맞이하고 싶을 때.</p>
     <p class="copy">티켓 데스크에서 QR을 받고, 휴대폰 입장권으로 입장하면, 공연장 프로젝션에 관객의 이름이 한 글자씩 써지는 관객 입장 시스템입니다. 2026 서울문화재단 &lt;RE:SEARCH&gt; 작업의 일환으로 공개하는 오픈소스로, 설치 없이 웹 브라우저에서 무료로 쓸 수 있습니다.</p>
@@ -83,7 +82,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(52px,7vw,104px);line
       <a class="pill ghost" href="setup.html#demo">예시 행사로 체험하기</a>
     </div>
     <div class="rule"></div>
-    <p class="support"><b>후원</b> 서울문화재단, 서울시<br>2026 서울문화재단 &lt;RE:SEARCH&gt;</p>
+    <p class="support"><b>제작 및 배포</b> 안지인<br><b>후원</b> 서울문화재단, 서울시<br>2026 서울문화재단 &lt;RE:SEARCH&gt;</p>
   </div>
   <div class="scene">
     <div class="deck" id="deck" aria-label="여러 행사의 모바일 입장권 예시. 끌어서 넘겨 보세요." role="img"></div>
