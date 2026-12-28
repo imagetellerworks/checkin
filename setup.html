@@ -5,10 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>관객 입장 시스템 세팅</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="assets/fonts/serif.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0d1014);--panel:light-dark(#ffffff,#151a20);--ink:light-dark(#151a21,#e7ebf0);--sub:light-dark(#5d6672,#93a0ae);
-  --line:light-dark(#dde1e6,#262e38);--ac:#2c00ff;--ac2:light-dark(#2c00ff,#8f7dff);--ok:light-dark(#137a4b,#4cc38a);--warn:light-dark(#b3261e,#ff8a80);
-  --sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+:root{color-scheme:light;--bg:#eeece7;--panel:#f9f8f4;--ink:#292b27;--sub:#7c7d75;
+  --line:#d2d2c9;--ac:#2b3028;--ac2:#4d5d42;--ok:#3f6b3a;--warn:#a8402e;
+  --serif:'Libre Baskerville',Georgia,'Times New Roman',serif;
+  --sans:Pretendard,"Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+@font-face{font-family:Pretendard;src:url(assets/Pretendard-Regular.woff2) format("woff2");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -16,10 +19,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
 </head>
 <body>
 <style>
-.top{background:var(--ac);color:#fff}
+.top{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
 .top .in{max-width:1440px;margin:0 auto;padding:18px 20px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
-.top h1{margin:0;font-size:22px;font-weight:700}
-.top p{margin:0;font-size:14px;opacity:.85}
+.top h1{margin:0;font-family:var(--serif);font-size:22px;font-weight:400;letter-spacing:-.01em}
+.top h1 small{font-family:var(--sans);font-size:14px;color:var(--sub);margin-left:6px}
+.top p{margin:0;font-size:14px;color:var(--sub)}
+.top .when{flex-basis:100%;font-size:12.5px;color:var(--sub);margin-top:-2px}
+.top .when::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#9aa58c;margin-right:7px;vertical-align:1px}
 .nav{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
 .nav .in{max-width:1440px;margin:0 auto;padding:0 12px;display:flex;overflow-x:auto;gap:2px}
 .nav a{flex:none;padding:12px 12px;color:var(--sub);text-decoration:none;font-size:14px;font-weight:500;border-bottom:2px solid transparent}
@@ -29,8 +35,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
 .navrun a:hover{opacity:.9}
 </style>
 <header class="top"><div class="in">
-  <h1><a href="./" style="color:inherit;text-decoration:none" title="소개 페이지로">Theater Check-in</a> · 관객 입장 시스템 세팅</h1>
+  <h1><a href="./" style="color:inherit;text-decoration:none" title="소개 페이지로">Theater <em>Check</em>-in</a><small>관객 입장 시스템 세팅</small></h1>
   <p>① 티켓 데스크 → ② 관객 입장권 → ③ 프로젝션. 이 화면에서 바꾼 내용은 이 컴퓨터에 자동 저장됩니다.</p>
+  <p class="when">세팅은 티켓(예매) 마감 후, 최종 명단이 나온 뒤에 하는 것을 권장합니다. 마감 뒤 추가 관객은 데스크에서 바로 넣을 수 있어요.</p>
 </div></header>
 <style>
 .runbar{background:var(--panel);border-bottom:1px solid var(--line)}
@@ -47,7 +54,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
 .mode{display:block;text-decoration:none;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
 .mode b{display:block;font-size:16px;margin-bottom:2px}
 .mode span{font-size:13.5px;color:var(--sub);line-height:1.5}
-.mode[aria-current=true]{border-color:var(--ac);background:light-dark(#f2f0ff,#1b1736)}
+.mode[aria-current=true]{border-color:var(--ac);background:#e7e9df}
 .mode[aria-current=true] b::after{content:" · 지금 여기";font-size:12px;font-weight:600;color:var(--ac2)}
 .mode:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
 </style>
@@ -62,7 +69,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
 .gbtn b{font-size:18px}
 .gbtn span{font-size:14px;color:var(--sub)}
 .gbtn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
-.gbtn.pri span{color:#e4e0ff}
+.gbtn.pri span{color:#d3d6c8}
 .gbtn:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
 .gnote{font-size:13.5px;color:var(--sub);margin:4px 0 0}
 .savest{display:flex;gap:8px;align-items:center;font-size:13.5px;flex-wrap:wrap}
@@ -91,7 +98,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
   <p class="rb-stale" id="rbStale" hidden>새 행사로 바꿔서 이미 열어 둔 데스크·프로젝션과 연결이 끊겼어요. 위 버튼(스태프 휴대폰은 QR)으로 다시 열어 주세요.</p>
   <div class="savest" id="saveSt" style="margin-left:auto"></div>
 </div></div>
-<div id="demoBar" hidden style="background:#bef83c;color:#0f1417">
+<div id="demoBar" hidden style="background:#dfe3d3;color:var(--ink);border-bottom:1px solid var(--line)">
   <div style="max-width:1440px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center">
     <strong>예시로 체험 중 (가상의 행사)</strong>
     <span style="font-size:14px">오른쪽 미리보기에서 바로 해보세요: ① 데스크에서 관객 누르기 → ② 입장권에서 입장하기 → ③ 5초 뒤 프로젝션에 이름</span>
@@ -311,8 +318,8 @@ ol.check li{margin-bottom:4px}
 </aside>
 </main>
 
-<script src="lib/qrcode.js?v=202612282231"></script>
-<script src="common.js?v=202612282231"></script>
+<script src="lib/qrcode.js?v=202612282244"></script>
+<script src="common.js?v=202612282244"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -699,7 +706,7 @@ async function newEvent(){
 }
 async function showGate(){
   $("gate").hidden = false;
-  $("gNote").textContent = FS ? "크롬·엣지에서는 정한 파일에 자동으로 저장됩니다." : "이 브라우저는 파일 자동 저장을 지원하지 않아요. 작업 중 '파일로 저장'을 눌러 주세요(크롬·엣지에서는 자동 저장).";
+  $("gNote").textContent = FS ? "크롬·엣지에서는 정한 파일에 자동으로 저장됩니다. 세팅은 티켓(예매) 마감 후 최종 명단으로 하는 것을 권장합니다." : "이 브라우저는 파일 자동 저장을 지원하지 않아요. 작업 중 '파일로 저장'을 눌러 주세요(크롬·엣지에서는 자동 저장). 세팅은 티켓(예매) 마감 후 최종 명단으로 하는 것을 권장합니다.";
   const h = FS ? await recentHandle() : null;
   $("gRecent").hidden = !h; if(h) $("gRecent").querySelector("span").textContent = h.name;
   let local = null; try { local = JSON.parse(localStorage.getItem(KEY) || "null"); if(!meaningful(local)) local = JSON.parse(localStorage.getItem(PREV) || "null"); } catch(e) {}
