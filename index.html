@@ -97,21 +97,61 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(52px,7vw,104px);line
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:0}
 @media(max-width:980px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.steps{grid-template-columns:1fr}}
-.flow{margin:0 0 28px}
-.flowscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.flow svg{display:block;width:100%;min-width:760px;height:auto;font-family:var(--sans)}
-.flow .zl{font-size:12px;letter-spacing:.16em;fill:#7c7d75}
-.flow .zs{font-size:13px;fill:#7c7d75}
-.flow .cap{font-size:17px;font-weight:600;fill:#292b27}
-.flow .sub{font-size:13.5px;fill:#7c7d75}
-.flow .scr{font-size:40px;font-weight:700;fill:#111418}
-.flow .num circle{fill:#292b27}
-.flow .num text{fill:#eeece7;font-family:var(--serif);font-style:italic;font-size:20px;text-anchor:middle}
-.flow .sig{animation:flowdash 1.2s linear infinite}
-.flow .sig2{animation:flowdash 2s linear infinite}
-.flow .press{animation:press 2.4s ease-in-out infinite;transform-origin:582px 327px}
-@keyframes flowdash{to{stroke-dashoffset:-26}}
-@keyframes press{0%,70%,100%{transform:scale(1)}78%{transform:scale(.86)}}
+.flow2{margin:6px 0 34px}
+.ruler{display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr) 54px minmax(0,1fr) 72px minmax(0,1.7fr);gap:0;font-size:10.5px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-bottom:26px}
+.ruler span{border-top:1px solid var(--line);padding-top:10px;margin-right:14px}
+.ruler .z1{grid-column:1/4}.ruler .z2{grid-column:4/6}.ruler .z3{grid-column:6/8;margin-right:0}
+.ruler .z3{border-top-color:#292b27;color:var(--ink)}
+.row4{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr) 54px minmax(0,1fr) 72px minmax(0,1.7fr);align-items:start}
+.st .obj{height:270px;display:flex;align-items:center;justify-content:center}
+.cap{padding-top:18px}
+.cap .k{display:block;font-family:var(--serif);font-style:italic;font-size:30px;line-height:1;letter-spacing:-.04em;color:#9da98d;margin-bottom:10px}
+.cap b{display:block;font-size:16px;font-weight:600;margin-bottom:4px}
+.cap p{margin:0;font-size:13.5px;line-height:1.65;color:#5f615a}
+.ar{height:270px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative}
+.ar::before{content:"";width:100%;border-top:1px solid #9a9b92}
+.ar::after{content:"";position:absolute;right:0;top:50%;width:7px;height:7px;border-top:1px solid #9a9b92;border-right:1px solid #9a9b92;transform:translate(-1px,-50%) rotate(45deg)}
+.ar span{position:absolute;top:calc(50% + 10px);font-size:10.5px;line-height:1.4;color:var(--muted);text-align:center;white-space:nowrap}
+.ar.sig::before{border-top:1px dashed #b54a3a;animation:none}
+.ar.sig span{color:#b54a3a}
+/* 휴대폰 */
+.ph{width:118px;height:228px;border-radius:20px;border:5px solid #1d1f1b;background:#e6e6e6;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 10px 12px;box-shadow:0 18px 34px -24px rgba(48,46,35,.55);text-align:center}
+.ph p{margin:0;font-size:10.5px;font-weight:600;line-height:1.35;color:#1d1f1b}
+.ph i{display:block;width:100%;height:20px;border-radius:20px;background:#1d1f1b;font-style:normal;font-size:9.5px;font-weight:700;color:#e6e6e6;line-height:20px}
+.ph.dark{background:#1d1f1b;border-color:#1d1f1b}
+.ph.dark p{color:#e6e6e6}
+.ph.dark i{background:#3a3d36}
+.ph .qr{width:76px;height:76px;background:#fff;border-radius:6px;padding:7px;margin-top:22px}
+.ph .qr svg{width:100%;height:100%;display:block}
+.ph em{font-style:normal;font-size:6.5px;font-weight:700;letter-spacing:.14em;color:#1d1f1b;opacity:.7}
+.ph .o{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle,#fafafa 0 18%,rgba(74,96,213,.9) 30%,rgba(133,161,230,.6) 52%,rgba(204,214,239,.55) 72%,rgba(204,214,239,0) 74%)}
+.ph .o span{font-family:var(--serif);font-style:italic;font-size:26px;letter-spacing:-.04em;color:#1d1f1b}
+.ph .press{animation:press 2.4s ease-in-out infinite}
+.ph.go{outline:1px solid transparent}
+@keyframes press{0%,64%,100%{transform:scale(1);background:#1d1f1b}72%{transform:scale(.9);background:#b54a3a}}
+/* 공연장 화면 */
+.scr{width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;padding:6%;box-shadow:0 22px 40px -28px rgba(48,46,35,.6);
+  background:radial-gradient(ellipse at 50% 50%,#fafafa 0 16%,rgba(133,161,230,.75) 46%,rgba(204,214,239,.9) 70%,#e6e6e6 100%)}
+.scr p{margin:0;font-size:clamp(15px,1.9vw,24px);font-weight:700;letter-spacing:-.02em;color:#1d1f1b;text-align:center;min-height:1.4em}
+.back{margin-top:22px;display:flex;align-items:center;gap:12px;font-size:11.5px;color:var(--muted)}
+.back::before{content:"";flex:1;max-width:72%;border-top:1px dashed #b2b3a9;order:1}
+.back span{order:0;white-space:nowrap}
+.back span::before{content:"↩ ";letter-spacing:0}
+@media(max-width:980px){
+  .ruler{display:none}
+  .row4{grid-template-columns:1fr;gap:0}
+  .st{display:grid;grid-template-columns:140px 1fr;gap:20px;align-items:center}
+  .st .obj{height:auto}
+  .st.wide{grid-template-columns:1fr}
+  .cap{padding-top:0}
+  .ar{height:44px;flex-direction:row;justify-content:flex-start;padding-left:64px}
+  .ar::before{width:0;height:100%;border-top:0;border-left:1px solid #9a9b92}
+  .ar.sig::before{border-left:1px dashed #b54a3a}
+  .ar::after{display:none}
+  .ar span{position:static;margin-left:10px;text-align:left}
+  .back::before{display:none}
+}
 .steps li{background:var(--card);padding:26px 24px 28px;box-shadow:0 14px 32px -24px rgba(48,46,35,.3)}
 .steps .n{font-family:var(--serif);font-style:italic;font-size:44px;line-height:1;letter-spacing:-.04em;color:#9da98d}
 .steps h3{font-size:18px;margin:16px 0 4px;letter-spacing:-.01em}
@@ -124,79 +164,31 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(52px,7vw,104px);line
 <section class="band" id="how"><div class="in">
   <p class="eyebrow">How it works</p>
   <h2>로비에서 객석까지, 하나의 동선</h2>
-  <figure class="flow">
-    <div class="flowscroll">
-    <svg viewBox="0 0 1200 560" role="img" aria-labelledby="flowT flowD">
-      <title id="flowT">관객 입장 동선 다이어그램</title>
-      <desc id="flowD">로비에서 스태프 휴대폰의 QR을 관객이 찍어 입장권을 받고, 입구에서 입장하기를 누르면 인터넷 신호를 거쳐 공연장 프로젝션 컴퓨터로 이름이 전달되어 화면에 표시된다. 출력 상태는 다시 데스크로 돌아온다.</desc>
-      <defs>
-        <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#292b27"/></marker>
-        <marker id="ahs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#7c7d75"/></marker>
-        <radialGradient id="scr" cx="50%" cy="50%" r="65%"><stop offset="0" stop-color="#fafafa"/><stop offset=".28" stop-color="#ccd6ef"/><stop offset=".55" stop-color="#85a1e6" stop-opacity=".55"/><stop offset="1" stop-color="#e6e6e6"/></radialGradient>
-        <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff8c2" stop-opacity=".9"/><stop offset="1" stop-color="#fff8c2" stop-opacity="0"/></linearGradient>
-      </defs>
-      <!-- 공간 -->
-      <rect x="20" y="80" width="1160" height="400" fill="#f9f8f4" stroke="#d2d2c9"/>
-      <rect x="640" y="80" width="540" height="400" fill="#e6e4dd"/>
-      <path d="M640 80V250M640 370V480" stroke="#292b27" stroke-width="5"/>
-      <path d="M640 250A120 120 0 0 1 735 296" fill="none" stroke="#b2b3a9" stroke-dasharray="4 5"/>
-      <text class="zl" x="44" y="112">LOBBY · 로비</text>
-      <text class="zl" x="1156" y="112" text-anchor="end">THEATER · 공연장</text>
-      <text class="zs" x="604" y="388" text-anchor="end">입구</text>
-      <!-- 1 스태프와 데스크 -->
-      <rect x="62" y="356" width="190" height="16" fill="#d2d2c9"/>
-      <circle cx="104" cy="232" r="17" fill="#292b27"/><rect x="85" y="254" width="38" height="96" rx="19" fill="#9da98d"/>
-      <rect x="134" y="250" width="52" height="92" rx="9" fill="#292b27"/>
-      <rect x="142" y="262" width="36" height="36" fill="#fff"/>
-      <path d="M145 265h10v10h-10zM167 265h8v8h-8zM145 287h8v8h-8zM159 279h6v6h-6zM169 285h6v10h-6z" fill="#292b27"/>
-      <text class="cap" x="62" y="400">티켓 데스크</text><text class="sub" x="62" y="422">스태프 휴대폰에 관객별 QR</text>
-      <!-- QR 찍기 -->
-      <path d="M192 290C240 262 288 262 330 282" fill="none" stroke="#292b27" stroke-width="1.6" stroke-dasharray="5 6" marker-end="url(#ah)"/>
-      <text class="sub" x="214" y="252">QR 찍기</text>
-      <!-- 2 관객과 입장권 -->
-      <circle cx="372" cy="232" r="17" fill="#292b27"/><rect x="353" y="254" width="38" height="96" rx="19" fill="#1675f2"/>
-      <rect x="336" y="268" width="44" height="76" rx="8" fill="#fff" stroke="#1675f2" stroke-width="3"/>
-      <rect x="342" y="276" width="32" height="7" rx="2" fill="#1675f2"/><path d="M345 296h26M345 304h20" stroke="#1675f2" stroke-width="3"/><rect x="342" y="326" width="32" height="9" rx="4" fill="#1675f2"/>
-      <text class="cap" x="318" y="400">모바일 입장권</text><text class="sub" x="318" y="422">이름 · 번호 · N번째 손님</text>
-      <!-- 걸어가기 -->
-      <path d="M400 330C470 336 530 326 578 314" fill="none" stroke="#b2b3a9" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round" marker-end="url(#ahs)"/>
-      <!-- 3 입구에서 입장하기 -->
-      <circle cx="600" cy="232" r="17" fill="#292b27"/><rect x="581" y="254" width="38" height="96" rx="19" fill="#1675f2"/>
-      <rect x="560" y="268" width="44" height="76" rx="8" fill="#fff" stroke="#1675f2" stroke-width="3"/>
-      <rect x="566" y="318" width="32" height="18" rx="9" fill="#dc2900" class="press"/>
-      <text class="cap" x="486" y="460">문 앞에서 '입장하기'</text>
-      <!-- 신호 -->
-      <rect x="470" y="16" width="260" height="42" rx="21" fill="#fff" stroke="#d2d2c9"/>
-      <text class="sub" x="600" y="43" text-anchor="middle">인터넷으로 입장 신호</text>
-      <path class="sig" d="M584 266V140Q584 96 560 76L548 62" fill="none" stroke="#dc2900" stroke-width="2" stroke-dasharray="6 7"/>
-      <path class="sig" d="M716 56C700 150 694 330 756 420" fill="none" stroke="#dc2900" stroke-width="2" stroke-dasharray="6 7" marker-end="url(#ah)"/>
-      <text class="sub" x="664" y="300" fill="#dc2900">5초 뒤</text>
-      <!-- 4 프로젝션 -->
-      <polygon points="1000,430 776,376 1150,376" fill="url(#beam)"/>
-      <rect x="760" y="150" width="400" height="226" fill="url(#scr)"/>
-      <text x="960" y="248" text-anchor="middle" class="scr">환영합니다,</text>
-      <text x="960" y="300" text-anchor="middle" class="scr">홍길동 님</text>
-      <rect x="980" y="430" width="44" height="22" rx="4" fill="#292b27"/><circle cx="1002" cy="441" r="6" fill="#fff8c2"/>
-      <rect x="764" y="420" width="70" height="44" rx="4" fill="#292b27"/><rect x="752" y="464" width="94" height="8" rx="3" fill="#292b27"/>
-      <text class="cap" x="760" y="138">공연장 화면에 이름이 한 글자씩</text>
-      <text class="sub" x="852" y="470">프로젝션 컴퓨터</text>
-      <!-- 상태가 데스크로 -->
-      <path class="sig2" d="M764 500H284Q266 500 266 482V374" fill="none" stroke="#7c7d75" stroke-width="1.4" stroke-dasharray="4 6" marker-end="url(#ahs)"/>
-      <text class="sub" x="284" y="528">출력 상태가 데스크로: 지금 누구 이름이 떠 있는지, 대기열</text>
-      <!-- 번호 -->
-      <g class="num"><circle cx="160" cy="200" r="20"/><text x="160" y="207">1</text></g>
-      <g class="num"><circle cx="400" cy="200" r="20"/><text x="400" y="207">2</text></g>
-      <g class="num"><circle cx="628" cy="200" r="20"/><text x="628" y="207">3</text></g>
-      <g class="num"><circle cx="1160" cy="150" r="20"/><text x="1160" y="157">4</text></g>
-    </svg>
-    </div>
-  </figure>
-  <ol class="steps">
-    <li><div class="n">01</div><h3>티켓 데스크</h3><p class="who">로비 · 스태프 휴대폰</p><p>회차별 명단에서 관객 이름을 누르면 그 사람의 QR이 뜹니다. 명단에 없는 현장 관객은 다음 번호로 바로 받습니다.</p></li>
-    <li><div class="n">02</div><h3>모바일 입장권</h3><p class="who">로비 · 관객 휴대폰</p><p>관객이 QR을 찍으면 이름과 "N번째 손님" 번호가 적힌 입장권이 열립니다. 앱 설치는 필요 없습니다.</p></li>
-    <li><div class="n">03</div><h3>입장하기</h3><p class="who">입구</p><p>공연장 문 앞에서 관객이 '입장하기'를 누르면, 입장 신호가 인터넷을 거쳐 공연장 안 컴퓨터로 갑니다.</p></li>
-    <li><div class="n">04</div><h3>프로젝션</h3><p class="who">공연장 · 프로젝터 화면</p><p>관객이 문을 지나 들어서는 5초 뒤, 화면에 그 사람의 이름이 한 글자씩 써집니다. 지금 누가 떠 있는지는 데스크에서 보입니다.</p></li>
-  </ol>
+  <div class="flow2" aria-label="관객 입장 동선">
+    <div class="ruler" aria-hidden="true"><span class="z1">Lobby · 로비</span><span class="z2">Entrance · 입구</span><span class="z3">Theater · 공연장</span></div>
+    <ol class="row4">
+      <li class="st">
+        <div class="obj"><div class="ph dark"><div class="qr"><svg viewBox="0 0 21 21" aria-hidden="true"><path d="M0 0h7v7H0zM2 2v3h3V2zM14 0h7v7h-7zm2 2v3h3V2zM0 14h7v7H0zm2 2v3h3v-3zM9 0h2v2H9zm0 4h3v3H9zm-1 5h3v2H8zm5 0h2v3h-2zm4 1h4v2h-4zM9 13h2v3H9zm4 1h3v2h-3zm5 0h3v3h-3zm-5 4h2v3h-2zm4 1h4v2h-4zM8 18h2v3H8z" fill="#1d1f1b"/></svg></div><p>No.101 홍길동</p><i></i></div></div>
+        <div class="cap"><span class="k">01</span><b>티켓 데스크</b><p>스태프가 명단에서 이름을 누르면 그 관객의 QR이 뜹니다.</p></div>
+      </li>
+      <li class="ar" aria-hidden="true"><span>QR 찍기</span></li>
+      <li class="st">
+        <div class="obj"><div class="ph tick"><em>PART-TIME ANGELS</em><div class="o"><span>101</span></div><p>환영합니다,<br>홍길동 님</p><i></i></div></div>
+        <div class="cap"><span class="k">02</span><b>모바일 입장권</b><p>관객 휴대폰에 이름과 "N번째 손님" 번호가 적힌 입장권이 열립니다.</p></div>
+      </li>
+      <li class="ar" aria-hidden="true"><span>입구로</span></li>
+      <li class="st">
+        <div class="obj"><div class="ph tick go"><em>PART-TIME ANGELS</em><div class="o"><span>101</span></div><p>문 앞에서<br>눌러 주세요</p><i class="press">입장하기</i></div></div>
+        <div class="cap"><span class="k">03</span><b>입장하기</b><p>공연장 문 앞에서 관객이 버튼을 누르면 입장 신호가 갑니다.</p></div>
+      </li>
+      <li class="ar sig" aria-hidden="true"><span>인터넷 신호<br>5초 뒤</span></li>
+      <li class="st wide">
+        <div class="obj"><div class="scr"><p id="flowType">환영합니다, 홍길동 님</p></div></div>
+        <div class="cap"><span class="k">04</span><b>프로젝션</b><p>관객이 들어서는 순간, 공연장 화면에 그 이름이 한 글자씩 써집니다.</p></div>
+      </li>
+    </ol>
+    <div class="back" aria-hidden="true"><span>출력 상태가 데스크로 — 지금 누구 이름이 떠 있는지, 대기열</span></div>
+  </div>
   <div class="notes">
     <p><b>세팅은 웹 화면 하나에서</b>행사 이름, 회차, 명단(CSV·엑셀 가능), 문구와 색을 넣으면 세 화면이 바로 미리보기로 이어집니다.</p>
     <p><b>데이터는 내 컴퓨터에만</b>명단과 설정은 내 컴퓨터의 설정 파일에 저장되고, 이 사이트에는 올라가지 않습니다.</p>
@@ -323,6 +315,18 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(52px,7vw,104px);line
   deck.addEventListener("pointerup", end); deck.addEventListener("pointercancel", end);
   addEventListener("resize", layout);
   layout(); requestAnimationFrame(tick);
+  // 동선 다이어그램의 공연장 화면: 이름을 한 글자씩
+  const ft = document.getElementById("flowType");
+  if(ft && !still){
+    const full = "환영합니다, 홍길동 님";
+    (async function loop(){
+      for(;;){
+        ft.textContent = ""; await new Promise(r => setTimeout(r, 900));
+        for(const ch of full){ ft.textContent += ch; await new Promise(r => setTimeout(r, 90)); }
+        await new Promise(r => setTimeout(r, 2600));
+      }
+    })();
+  }
 }
 </script>
 </body>
