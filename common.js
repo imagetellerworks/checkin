@@ -25,7 +25,7 @@
       qrGo: "입구에서 스태프에게\n이 화면을 보여 주세요."
     },
     wide: { width: 1920, height: 1080, text: "환영합니다, {name} 님,\n오늘 함께해 주셔서 고맙습니다!", fontSize: 110 },
-    idle: { page: "", bgUrl: "", bgLocal: false, titleSeconds: 15, replay: true, replaySeconds: 8, verses: ["오늘 이 자리에\n와 주셔서 고맙습니다."] },
+    idle: { page: "", bgUrl: "", bgLocal: false, overlay: 35, blur: 0, titleSeconds: 15, replay: true, replaySeconds: 8, verses: ["오늘 이 자리에\n와 주셔서 고맙습니다."] },
     timing: { entryDelay: 5, wideHold: 16.5 },
     colors: {
       brand: "#2c00ff",

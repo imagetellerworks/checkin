@@ -10,18 +10,20 @@
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
 #stage{position:absolute;left:50%;top:50%;transform-origin:center;font-family:var(--ui);overflow:hidden;
-  background:var(--bgc);color:var(--fgc);transition:background-color 1s ease,color 1s ease;display:flex;align-items:center;justify-content:center;padding:0 6%}
-.msg{width:100%;margin:0;white-space:pre-wrap;text-align:center;font-weight:700;line-height:1.35;letter-spacing:-.02em;transition:opacity .9s ease;word-break:keep-all}
+  background:#000;color:#fff;--fgc:#fff;--nm:#fff;--itx:#fff;display:flex;align-items:center;justify-content:center;padding:0 6%}
+.msg{position:relative;z-index:1;width:100%;margin:0;white-space:pre-wrap;text-align:center;font-weight:700;line-height:1.35;letter-spacing:-.02em;transition:opacity .9s ease;word-break:keep-all}
 .msg.out{opacity:0}
 .msg .name{color:var(--nm)}
 .caret{display:inline-block;width:.08em;height:.9em;background:var(--fgc);vertical-align:-.08em;margin-left:.06em;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 #card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;text-align:center;
-  background:var(--ibg);color:var(--itx);transition:opacity 1s ease;z-index:2;padding:0 6%}
+  background:transparent;color:#fff;transition:opacity 1s ease;z-index:2;padding:0 6%}
 #card.off,#frame.off{opacity:0;pointer-events:none}
 #card h1{margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.1;animation:breathe 6s ease-in-out infinite}
 #card p{margin:0;opacity:.7;font-weight:500}
 @keyframes breathe{50%{opacity:.75;transform:scale(.985)}}
+#bgimg{position:absolute;inset:0;background:center/cover no-repeat;z-index:0;transform:scale(1.04)}
+#bgov{position:absolute;inset:0;background:#000;z-index:0;pointer-events:none}
 #frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;transition:opacity 1s ease;z-index:2}
 #verse{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;z-index:3;text-align:center;white-space:pre-wrap;
   font-weight:500;line-height:1.5;color:var(--itx);transition:opacity .9s ease;padding:0 6%}
@@ -35,6 +37,7 @@ html.idlecursor,html.idlecursor body{cursor:none}
 </head>
 <body>
 <div id="stage">
+  <div id="bgimg"></div><div id="bgov"></div>
   <p class="msg" id="text"></p>
   <div id="card"><h1 id="cTitle"></h1><p id="cSub"></p></div>
   <iframe id="frame" title="대기 화면" scrolling="no" hidden></iframe>
@@ -42,7 +45,7 @@ html.idlecursor,html.idlecursor body{cursor:none}
 </div>
 <div id="status">● 연결 중</div>
 <div id="hint">전체화면: F 키 또는 화면 더블클릭 · T 테스트 · R 입장 기록 비우기</div>
-<script src="common.js?v=202612282248"></script>
+<script src="common.js?v=202612282254"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -53,14 +56,13 @@ let idleImg = "";
 const cssUrl = s => `url("${s.replace(/"/g, "%22")}")`;
 async function loadBg(){
   idleImg = await EW.bgSrc("idle");
-  card.style.background = idleImg ? `center/cover no-repeat ${cssUrl(idleImg)}` : "";
+  const bi = $("bgimg"), ov = $("bgov");
+  bi.style.backgroundImage = idleImg ? cssUrl(idleImg) : "";
+  bi.style.filter = idleImg && E.idle.blur ? `blur(${E.idle.blur}px)` : "";
+  ov.style.opacity = idleImg ? (E.idle.overlay || 0) / 100 : 0;
 }
 
-function setTheme(i){
-  const t = E.colors.themes[i % E.colors.themes.length] || ["#000","#fff","#fff"];
-  stage.style.setProperty("--bgc", t[0]); stage.style.setProperty("--fgc", t[1]); stage.style.setProperty("--nm", t[2]);
-  stage.style.backgroundImage = "";
-}
+function setTheme(){}   // 프로젝션은 검은 바탕·흰 글씨(또는 배경 이미지) 하나로 통일
 function remember(name){
   if(entered.includes(name)) return;
   entered.push(name); EW.set("entered-names", JSON.stringify(entered));
@@ -87,8 +89,6 @@ async function idleCycle(){
     }
     if(E.idle.verses.length){
       showIdle(false); text.innerHTML = "";
-      stage.style.setProperty("--bgc", E.colors.idleBg);
-      if(idleImg){ stage.style.backgroundImage = cssUrl(idleImg); stage.style.backgroundSize = "cover"; stage.style.backgroundPosition = "center"; }
       for(const v of E.idle.verses){
         verse.classList.remove("out");
         if(!await EW.type(verse, [[v, 0]], VERSE_SPEED, alive)) return;
@@ -104,15 +104,23 @@ async function idleCycle(){
 async function previewLoop(){
   const run = ++cycleRun, alive = () => run === cycleRun && !busy;
   const wait = async ms => { for(let t = 0; t < ms && alive(); t += 250) await EW.sleep(250); return alive(); };
-  let k = 0;
   while(alive()){
-    const n = (E.sampleNames && E.sampleNames.length) || 1;
-    if(k % n === 0){ text.classList.add("out"); showIdle(true); setTheme(0); if(!await wait(3000)) return; }
-    showIdle(false); setTheme(k++); text.classList.remove("out");
+    // 타이틀 → 명단 이름 환영 → 타이핑되는 글 → 반복 (실제 대기 순서를 짧게)
+    verse.innerHTML = ""; text.classList.add("out"); showIdle(true); if(!await wait(3000)) return;
     const list = E.sampleNames && E.sampleNames.length ? E.sampleNames : [E.sampleName || "홍길동"];
-    if(!await EW.type(text, EW.parts(E.wide.text, list[(k - 1) % list.length]), SPEED, alive)) return;
-    if(!await wait(4000)) return;
-    text.classList.add("out"); if(!await wait(900)) return;
+    for(const name of list.slice(0, 3)){
+      showIdle(false); text.classList.remove("out");
+      if(!await EW.type(text, EW.parts(E.wide.text, name), SPEED, alive)) return;
+      if(!await wait(3000)) return;
+      text.classList.add("out"); if(!await wait(900)) return;
+    }
+    text.innerHTML = "";
+    for(const v of E.idle.verses || []){
+      verse.classList.remove("out");
+      if(!await EW.type(verse, [[v, 0]], SPEED, alive)) return;
+      if(!await wait(2500)) return;
+      verse.classList.add("out"); if(!await wait(900)) return;
+    }
   }
 }
 function stopIdle(){ cycleRun++; verse.classList.add("out"); showIdle(false); }
@@ -157,7 +165,6 @@ function apply(){
   $("cTitle").style.fontSize = base * 1.6 + "px";
   $("cSub").style.fontSize = base * .42 + "px";
   verse.style.fontSize = base * 1.04 + "px";
-  stage.style.setProperty("--ibg", E.colors.idleBg); stage.style.setProperty("--itx", E.colors.idleText);
   $("cTitle").textContent = E.title;
   $("cSub").textContent = [E.subtitle, E.venue].filter(Boolean).join(" · ");
   frame.hidden = !E.idle.page; card.hidden = !!E.idle.page;
