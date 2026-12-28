@@ -585,7 +585,7 @@ async function previews(force){
   const tPart = EW.diff(EW.DEFAULTS, pick(cfg, ["title","venue","ticket"])) || {};
   Object.assign(tPart, pvBase, { colors: { brand: cfg.colors.brand }, timing: { entryDelay: cfg.timing.entryDelay },
     session: { label: s.label || "", time: when(s) } });
-  if(s.names && s.names[0]) tPart.name = s.names[0];
+  tPart.name = (s.names && s.names[0]) || "홍길동";   // 명단이 비어도 입장권 모양(입장 버튼/QR)이 보이게
   setSrc("pvTicket", "ticket.html?preview#" + first + "~" + await EW.encode(tPart), force);
   const wPart = EW.diff(EW.DEFAULTS, pick(cfg, ["title","subtitle","venue","wide","idle","timing","colors"])) || {};
   const allNames = cfg.sessions.flatMap(x => x.names || []).slice(0, 30);
