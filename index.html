@@ -2,736 +2,227 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>관객 입장 시스템 세팅</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eeece7">
+<title>Check-in — 관객 입장 시스템</title>
+<meta name="description" content="관객이 문을 열면, 극장이 이름을 불러 줍니다. 티켓 데스크·모바일 입장권·환영 프로젝션으로 이어지는 관객 입장 시스템. 2026 서울문화재단 <RE:SEARCH> 작업의 일환으로 공개하는 오픈소스.">
+<meta property="og:title" content="Check-in — 관객 입장 시스템">
+<meta property="og:description" content="관객이 문을 열면, 극장이 이름을 불러 줍니다. 2026 서울문화재단 <RE:SEARCH> 오픈소스.">
+<link rel="stylesheet" href="assets/fonts/serif.css?v=1">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f4f6,#0d1014);--panel:light-dark(#ffffff,#151a20);--ink:light-dark(#151a21,#e7ebf0);--sub:light-dark(#5d6672,#93a0ae);
-  --line:light-dark(#dde1e6,#262e38);--ac:#2c00ff;--ac2:light-dark(#2c00ff,#8f7dff);--ok:light-dark(#137a4b,#4cc38a);--warn:light-dark(#b3261e,#ff8a80);
-  --sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@font-face{font-family:Pretendard;src:url('assets/Pretendard-Regular.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{--paper:#eeece7;--card:#f9f8f4;--ink:#292b27;--muted:#7c7d75;--line:#d2d2c9;--deep:#2b3028;--leaf:#4d5d42;
+  --serif:'Libre Baskerville',Georgia,'Times New Roman',serif;--sans:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.75 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid #677e66;outline-offset:5px}
+.in{max-width:1240px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-left,0px))}
+.eyebrow{font-size:11px;letter-spacing:.14em;color:var(--muted);margin:0;text-transform:uppercase}
+.rule{width:33px;border-top:1px solid var(--line);margin:26px 0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+
 <style>
-.top{background:var(--ac);color:#fff}
-.top .in{max-width:1440px;margin:0 auto;padding:18px 20px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
-.top h1{margin:0;font-size:22px;font-weight:700}
-.top p{margin:0;font-size:14px;opacity:.85}
-.nav{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
-.nav .in{max-width:1440px;margin:0 auto;padding:0 12px;display:flex;overflow-x:auto;gap:2px}
-.nav a{flex:none;padding:12px 12px;color:var(--sub);text-decoration:none;font-size:14px;font-weight:500;border-bottom:2px solid transparent}
-.nav a:hover,.nav a:focus-visible{color:var(--ink);border-color:var(--ac2);outline:0}
-.navrun{margin-left:auto;display:flex;gap:6px;align-items:center;flex:none;padding-left:12px}
-.navrun a{background:var(--ac);color:#fff!important;border-radius:8px;padding:7px 12px;border:0;font-weight:600}
-.navrun a:hover{opacity:.9}
+.mast{padding:28px 0 0}
+.mast .in{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.brand{font-size:15px;letter-spacing:.045em;font-weight:600;position:relative;padding-right:16px}
+.brand::after{content:"";position:absolute;right:0;top:6px;width:7px;height:7px;border-radius:50%;background:#9da98d}
+.mast nav{margin-left:auto;display:flex;gap:22px;font-size:13px;color:var(--muted)}
+.mast nav a:hover{color:var(--ink)}
 </style>
-<header class="top"><div class="in">
-  <h1>관객 입장 시스템 세팅</h1>
-  <p>① 티켓 데스크 → ② 관객 입장권 → ③ 프로젝션. 이 화면에서 바꾼 내용은 이 컴퓨터에 자동 저장됩니다.</p>
+<header class="mast"><div class="in">
+  <span class="brand">Check-in</span>
+  <nav aria-label="바로가기"><a href="#why">쓰임</a><a href="#how">작동 방식</a><a href="#used">사용된 곳</a><a href="https://github.com/imagetellerworks/checkin" target="_blank" rel="noopener">GitHub</a></nav>
 </div></header>
-<style>
-.runbar{background:var(--panel);border-bottom:1px solid var(--line)}
-.runbar .in{max-width:1440px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
-.rb-t{display:grid;gap:2px}
-.rb-t b{font-size:17px}
-.rb-t span{font-size:13.5px;color:var(--sub)}
-.rb-b{display:flex;gap:8px;flex-wrap:wrap}
-.rb-demo{margin-left:auto;font-size:13.5px;color:var(--ac2)}
-.rb-live{flex-basis:100%;margin:0;font-size:13.5px;color:var(--ok)}
-.rb-stale{flex-basis:100%;margin:0;font-size:14px;font-weight:600;color:var(--warn);border:1px solid currentColor;border-radius:9px;padding:8px 12px}
-.modes{background:var(--panel);border-bottom:1px solid var(--line)}
-.modes .in{max-width:1440px;margin:0 auto;padding:14px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
-.mode{display:block;text-decoration:none;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 14px}
-.mode b{display:block;font-size:16px;margin-bottom:2px}
-.mode span{font-size:13.5px;color:var(--sub);line-height:1.5}
-.mode[aria-current=true]{border-color:var(--ac);background:light-dark(#f2f0ff,#1b1736)}
-.mode[aria-current=true] b::after{content:" · 지금 여기";font-size:12px;font-weight:600;color:var(--ac2)}
-.mode:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
-</style>
-<style>
-.gate{position:fixed;inset:0;z-index:50;background:rgba(10,12,20,.55);overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px 16px}
-.gbox{width:100%;max-width:560px;display:grid;gap:12px;background:var(--bg);border-radius:18px;padding:28px 24px 22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-.gx{position:absolute;top:10px;right:10px;width:44px;height:44px;padding:0;border:0;background:transparent;font-size:22px;color:var(--sub);cursor:pointer;border-radius:10px}
-.gx:hover{background:var(--line)}
-.gbox h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.1}
-.gbox>p{margin:0 0 6px;color:var(--sub)}
-.gbtn{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;padding:18px 20px;border-radius:14px;border:2px solid var(--line);background:var(--panel)}
-.gbtn b{font-size:18px}
-.gbtn span{font-size:14px;color:var(--sub)}
-.gbtn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
-.gbtn.pri span{color:#e4e0ff}
-.gbtn:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
-.gnote{font-size:13.5px;color:var(--sub);margin:4px 0 0}
-.savest{display:flex;gap:8px;align-items:center;font-size:13.5px;flex-wrap:wrap}
-.savest.warn{color:var(--warn);font-weight:600}
-.savest.ok{color:var(--ok)}
-</style>
-<div class="gate" id="gate" hidden><div class="gbox" role="dialog" aria-modal="true" aria-labelledby="gTitle">
-  <button class="gx" id="gX" aria-label="닫고 저장 없이 새 행사로 시작" title="닫기 — 저장 없이 새 행사로 시작">✕</button>
-  <h1 id="gTitle">관객 입장 시스템</h1>
-  <p>티켓 데스크 → 관객 입장권 → 프로젝션. 작업한 내용은 내 컴퓨터의 설정 파일 하나에 저장됩니다. 먼저 파일을 정하고 시작하세요.</p>
-  <button class="gbtn pri" id="gNew"><b>새 행사 만들기</b><span>저장할 파일 위치를 먼저 정하고 시작해요</span></button>
-  <button class="gbtn" id="gOpen"><b>저장한 설정 파일 열기</b><span>전에 만든 행사의 .json 파일을 엽니다</span></button>
-  <button class="gbtn" id="gRecent" hidden><b>최근 파일 이어서 하기</b><span></span></button>
-  <button class="gbtn" id="gLocal" hidden><b>이 브라우저에 남은 작업 이어서 하기</b><span></span></button>
-  <p class="gnote" id="gNote"></p>
-  <p class="gnote">닫기(✕)를 누르면 저장 파일 없이 새 행사로 시작합니다. 나중에 맨 위 "파일로 저장"으로 저장할 수 있어요.</p>
-</div></div>
-<div class="runbar" id="runBar"><div class="in">
-  <div class="rb-t"><b>내 행사 실행</b><span id="rbState"></span></div>
-  <div class="rb-b">
-    <a class="btn pri" id="rbDesk" target="_blank" rel="noopener">① 티켓 데스크 열기</a>
-    <a class="btn pri" id="rbWide" target="_blank" rel="noopener">③ 프로젝션 열기</a>
-    <a class="btn" href="#s-run" id="rbMore">스태프 휴대폰 QR · 리허설 순서</a>
-  </div>
-  <p class="rb-live" id="rbLive" hidden></p>
-  <p class="rb-stale" id="rbStale" hidden>새 행사로 바꿔서 이미 열어 둔 데스크·프로젝션과 연결이 끊겼어요. 위 버튼(스태프 휴대폰은 QR)으로 다시 열어 주세요.</p>
-  <div class="savest" id="saveSt" style="margin-left:auto"></div>
-</div></div>
-<div id="demoBar" hidden style="background:#bef83c;color:#0f1417">
-  <div style="max-width:1440px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center">
-    <strong>예시로 체험 중 (가상의 행사)</strong>
-    <span style="font-size:14px">오른쪽 미리보기에서 바로 해보세요: ① 데스크에서 관객 누르기 → ② 입장권에서 입장하기 → ③ 5초 뒤 프로젝션에 이름</span>
-    <span style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto">
-      <a class="btn pri" id="dDesk" target="_blank" rel="noopener">① 데스크 크게 열기</a>
-      <a class="btn pri" id="dWide" target="_blank" rel="noopener">③ 프로젝션 크게 열기</a>
-      <button id="dReset">처음부터 다시</button>
-      <a class="btn" id="mSetup" href="./">← 내 행사 세팅으로</a>
-    </span>
-  </div>
-</div>
-<nav class="nav" aria-label="섹션"><div class="in">
-  <a href="#s-event">행사</a><a href="#s-sessions">회차·명단</a><a href="#s-ticket">입장권</a><a href="#s-wide">프로젝션</a><a href="#s-run">실행</a><a href="#s-file">설정 파일</a>
-  <span class="navrun"><a id="nDesk" target="_blank" rel="noopener">① 데스크 열기</a><a id="nWide" target="_blank" rel="noopener">③ 프로젝션 열기</a></span>
-</div></nav>
 
 <style>
-.grid{max-width:1440px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
-@media(min-width:1040px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pv{position:sticky;top:64px;align-self:start}}
-section.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;scroll-margin-top:60px}
-section.card h2{margin:0 0 4px;font-size:18px}
-section.card>p.d{margin:0 0 16px;color:var(--sub);font-size:14px}
-.f{display:grid;gap:6px;margin-bottom:14px}
-.f label,.lbl{font-size:13px;font-weight:600}
-.f small{color:var(--sub);font-size:12.5px}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 14px}
-input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;width:100%}
-textarea{min-height:84px;resize:vertical;line-height:1.5}
-input[type=color]{padding:2px;height:44px;width:56px;flex:none}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--ac);flex:none}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
-.chk{display:flex;gap:10px;align-items:center;font-size:14px;margin-bottom:14px}
-button,.btn{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
-.btn.pri,button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
-button.danger{color:var(--warn);border-color:currentColor}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.tag{font-family:var(--mono);font-size:12px;color:var(--sub)}
-.scard{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;display:grid;gap:10px}
-.shead{display:flex;gap:8px;align-items:center}
-.shead input{font-weight:700;max-width:220px}
-.shead button{margin-left:auto;padding:0 12px}
-.sgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.8fr);gap:10px}
-@media(max-width:620px){.sgrid{grid-template-columns:1fr 1fr}}
-.sgrid label,.slbl{font-size:12.5px;font-weight:600;display:grid;gap:4px}
-.hm{display:flex;gap:4px;align-items:center}
-.hm select{padding:10px 6px}
-.scard textarea{min-height:96px}
-.ssum{font-size:12.5px;color:var(--sub)}
-.ssum b{color:var(--ink)}
-.themes{display:grid;gap:8px;margin-bottom:14px}
-.theme{display:flex;gap:8px;align-items:center}
-.theme .sw{flex:1;height:44px;border-radius:9px;display:flex;align-items:center;padding:0 12px;font-weight:700;font-size:14px;border:1px solid var(--line)}
-.note{font-size:13px;color:var(--sub);background:var(--bg);border-radius:9px;padding:10px 12px;margin:0 0 14px}
-.warnbox{font-size:13.5px;color:var(--warn);border:1px solid currentColor;border-radius:9px;padding:10px 12px;margin:0 0 14px}
+.hero{padding:clamp(48px,9vh,110px) 0 70px}
+.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:center}
+@media(max-width:880px){.hero .in{grid-template-columns:1fr}}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(52px,7vw,104px);line-height:.98;letter-spacing:-.055em;margin:22px 0 26px}
+.lead{font-size:clamp(19px,2.2vw,24px);line-height:1.5;margin:0 0 14px;letter-spacing:-.01em}
+.copy{color:#5f615a;margin:0;max-width:44ch}
+.support{font-size:12.5px;letter-spacing:.02em;color:var(--muted);line-height:1.9}
+.support b{color:var(--ink);font-weight:500}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.pill{display:inline-flex;align-items:center;gap:22px;min-height:46px;padding:0 22px;border-radius:30px;font-size:14px;letter-spacing:.02em;border:1px solid var(--line);transition:background .2s,color .2s}
+.pill.go{background:var(--deep);color:var(--paper);border-color:var(--deep)}
+.pill.go:hover{background:var(--leaf)}
+.pill.ghost:hover{background:var(--card)}
+.pill svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.2}
+/* 티켓 카드 펼침 */
+.deck{position:relative;height:clamp(420px,52vw,560px);perspective:1300px;touch-action:pan-y;cursor:grab;overflow:hidden;
+  mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);-webkit-mask-image:linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%)}
+.deck.drag{cursor:grabbing}
+.tk{position:absolute;left:50%;top:50%;width:clamp(168px,17vw,214px);aspect-ratio:9/17;margin:0;background:#fff;border-radius:18px;overflow:hidden;
+  display:flex;flex-direction:column;box-shadow:0 22px 40px -26px rgba(48,46,35,.55);will-change:transform,opacity;backface-visibility:hidden;user-select:none;text-align:center;color:#111418}
+.tk .band{padding:9px 8px;font-size:9px;font-weight:700;letter-spacing:.12em;color:#fff;background:var(--c)}
+.tk .body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:16px 14px}
+.tk .hi{font-size:15px;font-weight:700;line-height:1.3;margin:0}
+.tk .hi b{color:var(--c)}
+.tk .no{font-family:ui-monospace,Menlo,monospace;font-weight:600;font-size:34px;line-height:1;color:var(--c);margin:0}
+.tk .ld{font-size:11px;line-height:1.5;margin:0;color:#41454b}
+.tk hr{border:0;border-top:1px solid #e3e5ea;margin:0}
+.tk .meta{font-size:9.5px;color:#6b7178;margin:0;line-height:1.5}
+.tk .btn{display:block;border-radius:9px;background:var(--c);color:#fff;font-size:11px;font-weight:700;padding:9px 0}
+.deckcap{display:flex;justify-content:space-between;gap:16px;font-size:10px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-top:8px}
+.deckcap span:first-child{letter-spacing:.05em;text-transform:none;font-size:12.5px;color:var(--ink)}
 </style>
-
-<main class="grid">
-<div>
-
-<section class="card" id="s-event">
-  <h2>행사</h2>
-  <p class="d">입장권 맨 위와 프로젝션 대기 화면의 타이틀에 쓰입니다.</p>
-  <div class="f"><label for="f-title">행사 이름</label><input id="f-title" data-k="title"></div>
-  <div class="two">
-    <div class="f"><label for="f-subtitle">부제 · 주최 <small>(선택)</small></label><input id="f-subtitle" data-k="subtitle"></div>
-    <div class="f"><label for="f-venue">장소</label><input id="f-venue" data-k="venue"></div>
-  </div>
-  <p class="tag" id="chanInfo"></p>
-</section>
-
-<section class="card" id="s-sessions">
-  <h2>회차와 명단</h2>
-  <p class="d">회차마다 명단을 넣으면 적은 순서대로 첫 번호부터 번호가 붙습니다(첫 번호가 101이면 첫 사람이 101번, "101번째 손님"). 명단 뒤에 남는 번호는 현장 관객용입니다.</p>
-  <p class="note">명단은 이 컴퓨터와 티켓 데스크 링크 안에만 있습니다. 인터넷 서버에는 올라가지 않아요.</p>
-  <div id="sessions"></div>
-  <button id="addSess">+ 회차 추가</button>
-</section>
-
-<section class="card" id="s-ticket">
-  <h2>모바일 입장권</h2>
-  <p class="d">관객이 데스크 QR을 찍으면 휴대폰에 열리는 화면입니다. {title} {no} {venue} 를 쓰면 행사 이름·번호·장소로 바뀝니다.</p>
-  <div class="row" style="margin-bottom:14px"><input type="color" id="f-brand" data-k="colors.brand" aria-label="입장권 색"><span class="lbl">입장권 색 (머리띠·버튼)</span></div>
-  <div class="two">
-    <div class="f"><label for="t-hello">인사 (아래에 "○○○ 님")</label><input id="t-hello" data-k="ticket.hello"></div>
-    <div class="f"><label for="t-button">입장 버튼</label><input id="t-button" data-k="ticket.button"></div>
-  </div>
-  <div class="f"><label for="t-lead">번호 아래 문장</label><textarea id="t-lead" data-k="ticket.lead"></textarea></div>
-  <div class="f"><label for="t-go">버튼 위 안내</label><textarea id="t-go" data-k="ticket.go"></textarea></div>
-  <div class="two">
-    <div class="f"><label for="t-done">누른 뒤 버튼 글자</label><input id="t-done" data-k="ticket.done"></div>
-    <div class="f"><label for="t-after">누른 뒤 아래 문장</label><input id="t-after" data-k="ticket.after"></div>
-  </div>
-  <div class="f"><label for="t-foot">맨 아래 작은 글씨</label><input id="t-foot" data-k="ticket.foot"></div>
-  <div class="f"><label for="t-ask">명단에 없는 관객(현장·일행)에게 이름 묻는 문장</label><textarea id="t-ask" data-k="ticket.askName"></textarea></div>
-  <div class="f"><label for="t-delay">입장 버튼 → 화면에 이름이 뜨기까지 (초)</label><input id="t-delay" type="number" min="0" max="60" step="0.5" data-k="timing.entryDelay"><small>관객이 문을 지나 화면 앞에 설 시간입니다.</small></div>
-</section>
-
-<section class="card" id="s-wide">
-  <h2>프로젝션 화면</h2>
-  <p class="d">관객이 입장하면 프로젝터 화면에 이름이 한 글자씩 크게 써집니다. {name} 자리에 이름이 들어갑니다.</p>
-  <div class="f"><label for="w-text">환영 문장</label><textarea id="w-text" data-k="wide.text"></textarea></div>
-  <div class="lbl" style="margin-bottom:6px">화면 비율</div>
-  <div class="row" style="margin-bottom:8px" id="ratio">
-    <button data-w="1920" data-h="1080" data-fs="110">16:9</button><button data-w="1440" data-h="1080" data-fs="90">4:3</button>
-  </div>
-  <div class="two">
-    <div class="f"><label for="w-fs">글자 크기</label><input id="w-fs" type="number" min="20" max="400" data-k="wide.fontSize"></div>
-    <div class="f"><label for="w-hold">이름이 머무는 시간 (초)</label><input id="w-hold" type="number" min="2" max="120" step="0.5" data-k="timing.wideHold"></div>
-  </div>
-  <div class="lbl" style="margin-bottom:6px">사람이 바뀔 때마다 돌아가는 색 — 바탕 · 글씨 · 이름</div>
-  <div class="themes" id="themes"></div>
-  <h3 style="font-size:15px;margin:18px 0 8px">아무도 입장하지 않을 때</h3>
-  <p class="note">순서: 행사 타이틀 → 지금까지 입장한 사람 환영사 다시 보기 → 아래 글 → 처음으로. 누가 입장하면 어디서든 멈추고 그 사람을 맞이합니다.</p>
-  <div class="row" style="margin-bottom:14px">
-    <input type="color" data-k="colors.idleBg" aria-label="대기 바탕색"><input type="color" data-k="colors.idleText" aria-label="대기 글씨색"><span class="lbl">대기 화면 바탕 · 글씨</span>
-  </div>
-  <div class="two">
-    <div class="f"><label for="i-ts">타이틀 보여주는 시간 (초)</label><input id="i-ts" type="number" min="5" max="600" data-k="idle.titleSeconds"></div>
-    <div class="f"><label for="i-rs">다시 보기 한 사람당 (초)</label><input id="i-rs" type="number" min="2" max="60" data-k="idle.replaySeconds"></div>
-  </div>
-  <label class="chk"><input type="checkbox" data-k="idle.replay"> 입장한 사람 환영사 다시 보기</label>
-  <div class="f"><label for="i-verses">타이핑되는 글 <small>— 빈 줄로 장면을 나눕니다. 비우면 건너뜀</small></label><textarea id="i-verses" data-k="idle.verses" data-t="verses" style="min-height:120px"></textarea></div>
-  <div class="f"><label for="i-page">직접 만든 대기 영상 페이지 <small>(선택)</small></label><input id="i-page" data-k="idle.page" placeholder="예: intro.html"><small>이 폴더에 함께 올린 HTML 파일 이름을 쓰면 타이틀 대신 그 페이지가 나옵니다.</small></div>
-</section>
-
-
-
-<style>
-.runs{display:grid;gap:12px}
-.run{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
-.run h3{margin:0;font-size:15px}
-.run p{margin:0;font-size:13.5px;color:var(--sub)}
-.qrwrap{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
-.qr{width:200px;background:#fff;padding:10px;border-radius:10px;line-height:0;flex:none}
-.qr svg{width:100%;height:auto}
-ol.check{margin:0;padding-left:20px;font-size:14px}
-ol.check li{margin-bottom:4px}
-</style>
-<section class="card" id="s-run">
-  <h2>실행</h2>
-  <p class="d">설정이 끝나면 아래 링크로 각 기기를 엽니다. 설정을 바꾸면 링크도 바뀌니, 바꾼 뒤에는 다시 열어 주세요.</p>
-  <div id="hostWarn" class="warnbox" hidden>지금 이 화면이 컴퓨터 파일로 열려 있어요. 관객 휴대폰이 입장권을 열려면 이 폴더를 인터넷 주소(예: GitHub Pages)에 올린 뒤, 그 주소에서 대시보드를 다시 열어야 합니다.</div>
-  <div class="runs">
-    <div class="run">
-      <h3>① 티켓 데스크 — 스태프 휴대폰</h3>
-      <p>스태프 휴대폰 카메라로 이 QR을 찍거나, 링크를 메신저로 보내 휴대폰에서 엽니다. 명단이 함께 들어갑니다.</p>
-      <div class="qrwrap"><div class="qr" id="deskQr"></div>
-        <div class="row" style="flex-direction:column;align-items:stretch"><a class="btn pri" id="openDesk" target="_blank" rel="noopener">이 컴퓨터에서 열기</a><button data-copy="desk">링크 복사</button>
-        <span class="tag" id="deskLen"></span></div></div>
+<section class="hero"><div class="in">
+  <div>
+    <p class="eyebrow">Open source · 2026 서울문화재단 &lt;RE:SEARCH&gt;</p>
+    <h1><em>Check</em>-in</h1>
+    <p class="lead">관객이 문을 열면,<br>극장이 이름을 불러 줍니다.</p>
+    <p class="copy" style="margin-bottom:12px">종이 티켓 대신, 조금 더 특별하게 관객을 맞이하고 싶을 때.</p>
+    <p class="copy">티켓 데스크에서 QR을 받고, 휴대폰 입장권으로 입장하면, 공연장 프로젝션에 관객의 이름이 한 글자씩 써지는 관객 입장 시스템입니다. 2026 서울문화재단 &lt;RE:SEARCH&gt; 작업의 일환으로 공개하는 오픈소스로, 설치 없이 웹 브라우저에서 무료로 쓸 수 있습니다.</p>
+    <div class="cta">
+      <a class="pill go" href="setup.html">시작하기 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
+      <a class="pill ghost" href="setup.html#demo">예시 행사로 체험하기</a>
     </div>
-    <div class="run">
-      <h3>② 관객 입장권 — 관객 휴대폰</h3>
-      <p>따로 열 것이 없습니다. 관객이 데스크의 QR을 찍으면 자기 이름이 적힌 입장권이 열립니다.</p>
-    </div>
-    <div class="run">
-      <h3>③ 프로젝션 화면 — 프로젝터 컴퓨터</h3>
-      <p>프로젝터에 연결된 컴퓨터의 크롬에서 열면 바로 시작합니다. 전체화면이 필요하면 F 키를 누르거나 화면을 더블클릭하세요.</p>
-      <div class="row"><a class="btn pri" id="openWide" target="_blank" rel="noopener">열기</a><button data-copy="wide">링크 복사</button></div>
-    </div>
+    <div class="rule"></div>
+    <p class="support"><b>후원</b> 서울문화재단, 서울시<br>2026 서울문화재단 &lt;RE:SEARCH&gt;</p>
   </div>
-  <h3 style="font-size:15px;margin:20px 0 8px">리허설 순서</h3>
-  <ol class="check">
-    <li>③ 프로젝션 화면을 프로젝터 컴퓨터에서 열고 한 번 클릭해 둡니다.</li>
-    <li>① 데스크를 스태프 휴대폰에서 열고, 아무 관객이나 눌러 QR을 띄웁니다.</li>
-    <li>다른 휴대폰으로 QR을 찍어 ② 입장권을 열고 입장 버튼을 누릅니다.</li>
-    <li>정해 둔 시간 뒤 프로젝션에 이름이 뜨는지 확인합니다. 화면 오른쪽 아래가 "● 연결됨"이어야 합니다.</li>
-    <li>데스크에서 그 관객을 다시 눌러 입장을 취소해 봅니다.</li>
-    <li>끝나면 아래 "입장 기록 초기화"를 누르고, 데스크와 프로젝션 링크를 다시 열어 본 행사를 시작합니다.</li>
+  <div class="scene">
+    <div class="deck" id="deck" aria-label="여러 행사의 모바일 입장권 예시. 끌어서 넘겨 보세요." role="img"></div>
+    <div class="deckcap"><span id="cap"></span><span>Drag to explore</span></div>
+  </div>
+</div></section>
+
+<style>
+.band{padding:84px 0;border-top:1px solid var(--line)}
+.band h2{font-family:var(--serif);font-weight:400;font-style:italic;font-size:clamp(32px,4vw,52px);letter-spacing:-.045em;line-height:1.05;margin:14px 0 36px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.steps li{background:var(--card);padding:26px 24px 28px;box-shadow:0 14px 32px -24px rgba(48,46,35,.3)}
+.steps .n{font-family:var(--serif);font-style:italic;font-size:44px;line-height:1;letter-spacing:-.04em;color:#9da98d}
+.steps h3{font-size:18px;margin:16px 0 4px;letter-spacing:-.01em}
+.steps .who{font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin:0 0 12px}
+.steps p{margin:0;color:#5f615a;font-size:14.5px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px 40px;margin-top:40px;font-size:14px;color:#5f615a}
+.notes p{margin:0;padding-top:14px;border-top:1px solid var(--line)}
+.notes b{color:var(--ink);font-weight:500;display:block;margin-bottom:2px}
+</style>
+<style>
+.uses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
+@media(max-width:760px){.uses{grid-template-columns:1fr}}
+.use{padding:26px 0;border-top:1px solid var(--line)}
+.use h3{font-family:var(--serif);font-weight:400;font-size:clamp(22px,2.4vw,30px);letter-spacing:-.04em;line-height:1.25;margin:0 0 10px}
+.use p{margin:0;color:#5f615a;max-width:52ch}
+</style>
+<section class="band" id="why"><div class="in">
+  <p class="eyebrow">When to use it</p>
+  <h2>이럴 때 써 보세요</h2>
+  <div class="uses">
+    <div class="use"><h3>종이 티켓이 아닌, 조금 더 특별한 맞이가 필요할 때</h3><p>매표소에서 표를 건네는 대신, 관객의 이름이 적힌 입장권을 휴대폰에 열어 주고 공연장 화면이 그 이름을 불러 맞이합니다. 공연은 객석에 앉기 전부터 시작됩니다.</p></div>
+    <div class="use"><h3>우리 연극의 세계관을 모바일 티켓 안에 담고 싶을 때</h3><p>입장권 문구, 색, 환영 문장을 작품의 언어로 바꿔 보세요. 관객은 "몇 번째 고객", "몇 번째 손님"처럼 작품 속 한 자리를 받고 들어옵니다.</p></div>
+    <div class="use"><h3>관객 한 사람 한 사람을 불러 주고 싶을 때</h3><p>소규모 공연, 낭독회, 쇼케이스처럼 관객 수가 많지 않은 자리일수록, 이름이 불리는 경험이 오래 남습니다.</p></div>
+    <div class="use"><h3>전시 오프닝, 워크숍, 작은 행사에도</h3><p>회차와 명단만 바꾸면 됩니다. 명단에 없는 현장 손님도 그 자리에서 이름을 적고 입장합니다.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="how"><div class="in">
+  <p class="eyebrow">How it works</p>
+  <h2>세 화면이 하나의 동선이 됩니다</h2>
+  <ol class="steps">
+    <li><div class="n">01</div><h3>티켓 데스크</h3><p class="who">스태프 휴대폰</p><p>회차별 명단에서 관객을 누르면 그 사람의 QR이 뜹니다. 명단에 없는 현장 관객도 다음 번호로 바로 받고, 지금 프로젝션에 누구 이름이 떠 있는지도 여기서 봅니다.</p></li>
+    <li><div class="n">02</div><h3>관객 입장권</h3><p class="who">관객 휴대폰</p><p>QR을 찍으면 이름과 "N번째 손님" 번호가 적힌 입장권이 열립니다. 앱 설치는 필요 없고, 입구에서 입장하기를 누르면 됩니다.</p></li>
+    <li><div class="n">03</div><h3>프로젝션</h3><p class="who">공연장 화면</p><p>몇 초 뒤 프로젝터 화면에 관객의 이름이 한 글자씩 써집니다. 비어 있는 동안에는 행사 타이틀과 지금까지 입장한 사람들의 환영 문장이 돌아갑니다.</p></li>
   </ol>
-  <div class="row" style="margin-top:14px"><button id="resetBtn">입장 기록 초기화</button><span class="tag" id="resetInfo"></span></div>
-</section>
-
-<section class="card" id="s-file">
-  <h2>설정 파일</h2>
-  <p class="d">이 행사의 모든 설정(회차별 명단 포함)은 내 컴퓨터의 설정 파일 하나에 저장됩니다. 다른 컴퓨터나 다음 담당자는 이 파일을 열면 그대로 이어서 할 수 있어요.</p>
-  <p class="note">관객 이름이 담긴 파일이니 행사가 끝나면 지우거나 안전한 곳에 두세요.</p>
-  <div class="row"><button class="pri" id="saveBtn">지금 파일에 저장</button><button id="saveAsBtn">다른 이름으로 저장</button><button id="openBtn">다른 설정 파일 열기</button><input id="importIn" type="file" accept=".json,application/json" hidden>
-    <button id="newBtn">새 행사 만들기</button></div>
-  <p class="tag" id="fileMsg" style="margin-top:10px"></p>
-</section>
-</div>
+  <div class="notes">
+    <p><b>세팅은 웹 화면 하나에서</b>행사 이름, 회차, 명단(CSV·엑셀 가능), 문구와 색을 넣으면 세 화면이 바로 미리보기로 이어집니다.</p>
+    <p><b>데이터는 내 컴퓨터에만</b>명단과 설정은 내 컴퓨터의 설정 파일에 저장되고, 이 사이트에는 올라가지 않습니다.</p>
+    <p><b>준비물</b>크롬이 있는 컴퓨터와 프로젝터, 스태프 휴대폰 한 대, 인터넷 연결.</p>
+  </div>
+</div></section>
 
 <style>
-.pv{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-@media(min-width:1040px){.pv{max-height:calc(100vh - 76px);overflow:auto}}
-.pv>p{margin:0 0 12px;font-size:13.5px;color:var(--sub)}
-.pvrow{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:6px;align-items:start}
-.arrow{align-self:center;text-align:center;color:var(--sub);font-size:20px}
-.step h3{margin:0 0 8px;font-size:14px;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
-.step h3 small{font-weight:400;color:var(--sub);font-size:12px}
-.num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ac);color:#fff;font-size:12px;flex:none}
-.phone{width:100%;max-width:min(210px,calc((100vh - 420px) * .52));min-width:150px;aspect-ratio:375/720;margin:0 auto;border:8px solid #111;border-radius:28px;overflow:hidden;background:#fff;position:relative}
-.phone iframe{position:absolute;left:0;top:0;width:375px;height:720px;border:0;transform-origin:0 0}
-.screen{width:100%;background:#000;border-radius:6px;overflow:hidden}
-.screen iframe{width:100%;height:100%;border:0;display:block}
-.down{text-align:center;color:var(--sub);font-size:18px;margin:2px 0;line-height:1}
-.pvname{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
-.pvname input{max-width:160px}
+.used .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px)}
+@media(max-width:880px){.used .in{grid-template-columns:1fr}}
+.used h2{margin-bottom:18px}
+.case{background:var(--card);padding:30px 28px;box-shadow:0 14px 32px -24px rgba(48,46,35,.3)}
+.case h3{font-family:var(--serif);font-weight:400;font-size:clamp(24px,2.6vw,32px);letter-spacing:-.04em;line-height:1.15;margin:0 0 6px}
+.case .meta{font-size:13px;color:var(--muted);margin:0 0 18px}
+.case p{margin:0 0 12px;color:#5f615a}
+.case a{border-bottom:1px solid var(--line)}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:18px 0 0;padding:16px 0 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.facts b{display:block;font-family:var(--serif);font-weight:400;font-size:26px;color:var(--ink);letter-spacing:-.03em;line-height:1.2}
 </style>
-<aside class="pv" aria-label="미리보기">
-  <p id="pvLead">실제처럼 이어집니다: 데스크에서 관객 누르기 → 입장권에서 입장하기 → 프로젝션에 이름.</p>
-  <div class="pvrow">
-    <div class="step"><h3><span class="num">1</span>티켓 데스크 <small>스태프 휴대폰</small></h3><div class="phone"><iframe id="pvDesk" title="티켓 데스크 미리보기"></iframe></div></div>
-    <div class="arrow" aria-hidden="true">→</div>
-    <div class="step"><h3><span class="num">2</span>관객 입장권 <small>관객 휴대폰</small></h3><div class="phone"><iframe id="pvTicket" title="관객 입장권 미리보기"></iframe></div></div>
+<section class="band used" id="used"><div class="in">
+  <div>
+    <p class="eyebrow">Where it was used</p>
+    <h2>처음 쓰인 곳</h2>
+    <p class="copy">이 시스템은 한 편의 공연을 위해 만들어졌고, 이후 다른 행사에서도 쓸 수 있도록 다듬어 공개했습니다.</p>
   </div>
-  <div class="down" aria-hidden="true">↓</div>
-  <div class="step"><h3><span class="num">3</span>프로젝션 화면 <small>프로젝터 · 미리보기는 명단 이름을 차례로 불러 반복합니다(명단이 없으면 예시 이름 3개)</small></h3><div class="screen" id="wideBox"><iframe id="pvWide" title="프로젝션 화면 미리보기"></iframe></div></div>
-  <div class="pvname"><button id="pvReload">미리보기 처음부터</button><span class="tag">명단이 비어 있으면 입장권은 이름 입력 화면부터 보입니다.</span></div>
-</aside>
-</main>
+  <article class="case">
+    <h3>《PART-TIME ANGELS》 쇼케이스</h3>
+    <p class="meta">2026.10.17–18 · 서울예술인지원센터 프로젝트룸 · 작·연출 안지인</p>
+    <p>근미래 돌봄 플랫폼의 '사업설명회' 형식으로 열린 공연에서, 관객 한 사람 한 사람을 플랫폼의 고객으로 맞이하는 입장 동선으로 쓰였습니다. 관객은 자기 이름과 "N번째 고객" 번호가 적힌 입장권을 받고, 공연장에 들어서는 순간 벽면 화면이 그 이름을 불러 맞이했습니다.</p>
+    <p><a href="https://parttime-angels.com" target="_blank" rel="noopener">parttime-angels.com</a></p>
+    <div class="facts"><span><b>3회차</b>공연</span><span><b>42명</b>입장한 관객</span><span><b>3화면</b>데스크 · 입장권 · 프로젝션</span></div>
+  </article>
+</div></section>
 
-<script src="lib/qrcode.js?v=202612241700"></script>
-<script src="common.js?v=202612241700"></script>
+<style>
+.foot{border-top:1px solid var(--line);padding:34px 0 calc(34px + env(safe-area-inset-bottom,0px));font-size:12px;letter-spacing:.06em;color:#8a8d80}
+.foot .in{display:flex;flex-wrap:wrap;gap:10px 32px;align-items:baseline}
+.foot b{color:var(--ink);font-weight:500;letter-spacing:.02em}
+.foot .r{margin-left:auto;display:flex;gap:22px}
+.foot a:hover{color:var(--ink)}
+</style>
+<footer class="foot"><div class="in">
+  <span><b>후원</b> 서울문화재단, 서울시</span>
+  <span>2026 서울문화재단 &lt;RE:SEARCH&gt; 작업의 일환으로 공개하는 오픈소스</span>
+  <span>DESIGNED BY JIIN AHN · IMAGETELLER</span>
+  <span class="r"><a href="운영안내서.docx">운영안내서 (Word)</a><a href="https://github.com/imagetellerworks/checkin" target="_blank" rel="noopener">GitHub</a></span>
+</div></footer>
+
 <script>
 {
-const $ = id => document.getElementById(id);
-const DEMO = location.hash === "#demo";
-const KEY = DEMO ? "ew-dashboard-demo" : "ew-dashboard";
-function sample(){
-  const c = EW.clone(EW.DEFAULTS);
-  Object.assign(c, { id: "demo-" + EW.rand(6), channelSecret: EW.rand(16), mode: "local",
-    title: "봄밤 낭독회", subtitle: "시연용 예시 행사", venue: "어느 소극장",
-    sessions: [
-      { label: "1회차", date: "2027-04-12", hm: "19:30", seats: 12, start: 101, names: ["홍길동", "김철수", "이영희", "박하늘"] },
-      { label: "2회차", date: "2027-04-13", hm: "15:00", seats: 12, start: 201, names: ["정다온", "한바다"] }] });
-  c.idle.titleSeconds = 12; c.idle.replaySeconds = 6;
-  return c;
-}
-let cfg, links = {}, pvN = 0, timer = 0;
-
-function fresh(){
-  const c = EW.clone(EW.DEFAULTS); c.id = "ev-" + EW.rand(6); c.channelSecret = EW.rand(16);
-  c.sessions = [{ label: "1회차", date: "", hm: "19:30", seats: 30, start: 101, names: [] }];
-  return c;
-}
-// 예전 형식(일시 글자, 번호별 명단)으로 저장된 설정을 새 형식으로
-function upgrade(c){
-  c.sessions.forEach(s => {
-    if(!Array.isArray(s.names)){
-      const r = c.roster || {};
-      s.names = EW.codes(s).map(k => r[k]).filter(Boolean);
-    }
-    if(!s.hm){ const m = String(s.time || "").match(/(\d{1,2}):(\d{2})/); s.hm = m ? m[1].padStart(2, "0") + ":" + m[2] : "19:30"; }
-    if(s.date == null) s.date = "";
-    delete s.time;
+  // 첫 화면: 여러 행사의 모바일 입장권이 펼쳐져 흘러감 (끌어서 넘기기)
+  const T = [
+    { t: "PART-TIME ANGELS", c: "#2c00ff", hi: "환영합니다,", ld: "당신은 파트타임 엔젤의\n{no}번째 고객입니다.", m: "1회차 · 10.17 (토) 15:00", n: "홍길동", no: 101 },
+    { t: "봄밤 낭독회", c: "#4d5d42", hi: "어서 오세요,", ld: "오늘 밤 {no}번째로\n자리에 앉는 분입니다.", m: "2회차 · 4.12 (토) 19:30", n: "김하늘", no: 207 },
+    { t: "달의 뒷면 전시", c: "#1f2a44", hi: "착륙을 환영합니다,", ld: "당신은 {no}번째\n탐사대원입니다.", m: "오프닝 · 5.3 (금) 18:00", n: "이바다", no: 312 },
+    { t: "작은 숲 워크숍", c: "#2f7d5b", hi: "반가워요,", ld: "{no}번째 나무가\n숲에 들어옵니다.", m: "3회차 · 6.8 (토) 14:00", n: "윤미리", no: 118 },
+    { t: "THE LAST TRAIN", c: "#b3261e", hi: "탑승을 환영합니다,", ld: "{no}번 좌석의 승객님,\n곧 출발합니다.", m: "막차 · 11.2 (토) 23:40", n: "서도윤", no: 403 },
+    { t: "기억 수선소", c: "#8a5a2b", hi: "맡기실 기억이 있으신가요,", ld: "{no}번째 의뢰인으로\n접수되었습니다.", m: "1회차 · 9.20 (금) 20:00", n: "문별", no: 109 },
+    { t: "NIGHT SCHOOL", c: "#6045f4", hi: "출석을 부릅니다,", ld: "{no}번 학생,\n오늘 수업에 오신 걸 환영해요.", m: "2교시 · 3.14 (토) 19:00", n: "강바다", no: 215 }
+  ];
+  const deck = document.getElementById("deck"), cap = document.getElementById("cap");
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const cards = T.map(d => {
+    const el = document.createElement("figure"); el.className = "tk"; el.style.setProperty("--c", d.c);
+    el.innerHTML = `<div class="band">${esc(d.t)}</div><div class="body">
+      <p class="hi">${esc(d.hi)}<br><b>${esc(d.n)}</b> 님</p><p class="no">${d.no}</p>
+      <p class="ld">${esc(d.ld.replace("{no}", d.no)).replace(/\n/g, "<br>")}</p><hr><p class="meta">${esc(d.m)}</p>
+      <span class="btn">입장하기</span></div>`;
+    deck.appendChild(el); return el;
   });
-  c.roster = {};
-  if(!DEMO) c.mode = "online";
-  const r = c.wide.width / c.wide.height;
-  if(Math.abs(r - 16/9) > .01 && Math.abs(r - 4/3) > .01){ c.wide.width = 1920; c.wide.height = 1080; c.wide.fontSize = 110; }
-  return c;
-}
-function load(){
-  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if(s) return upgrade(EW.merge(EW.DEFAULTS, s)); } catch(e) {}
-  return DEMO ? sample() : fresh();
-}
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch(e) {} }
-const getP = (o, p) => p.split(".").reduce((a, k) => a == null ? a : a[k], o);
-function setP(o, p, v){ const ks = p.split("."), last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; }
-
-// ---- 폼 ↔ 설정
-function bindAll(){
-  document.querySelectorAll("[data-k]").forEach(el => {
-    const v = getP(cfg, el.dataset.k);
-    if(el.type === "checkbox") el.checked = !!v;
-    else if(el.dataset.t === "verses") el.value = (v || []).join("\n\n");
-    else el.value = v == null ? "" : v;
-  });
-  renderSessions(); renderThemes(); markRatio();
-}
-document.addEventListener("input", e => {
-  const el = e.target; if(!el.dataset || !el.dataset.k) return;
-  let v = el.type === "checkbox" ? el.checked : el.value;
-  if(el.type === "number") v = el.value === "" ? 0 : +el.value;
-  if(el.dataset.t === "verses") v = el.value.split(/\n\s*\n/).map(s => s.replace(/^\n+|\n+$/g, "")).filter(Boolean);
-  setP(cfg, el.dataset.k, v);
-  if(el.dataset.k.startsWith("colors.themes")) paintThemes();
-  changed();
-});
-
-// ---- 회차와 명단
-const DAYS = "일월화수목금토";
-function when(s){
-  let d = "";
-  if(s.date){ const [y, m, dd] = s.date.split("-").map(Number); const dt = new Date(y, m - 1, dd); d = `${m}.${dd} (${DAYS[dt.getDay()]}) `; }
-  return (d + (s.hm || "")).trim();
-}
-const splitNames = t => String(t).split(/[,，、\n\r]+/).map(x => x.trim()).filter(Boolean);
-const opts = (n, step, v) => Array.from({ length: Math.ceil(n / step) }, (_, i) => { const x = String(i * step).padStart(2, "0"); return `<option${x === v ? " selected" : ""}>${x}</option>`; }).join("");
-function markRatio(){ document.querySelectorAll("#ratio button").forEach(b => { const on = +b.dataset.w === cfg.wide.width && +b.dataset.h === cfg.wide.height; b.classList.toggle("pri", on); b.setAttribute("aria-pressed", on); }); }
-function renderSessions(){
-  const box = $("sessions"); box.innerHTML = "";
-  cfg.sessions.forEach((s, i) => {
-    const [hh, mm] = (s.hm || "19:30").split(":");
-    const mins = opts(60, 5, mm).includes("selected") ? opts(60, 5, mm) : `<option selected>${mm}</option>` + opts(60, 5, mm);
-    const id = "s" + i, el = document.createElement("div"); el.className = "scard";
-    el.innerHTML = `
-      <div class="shead"><input aria-label="회차 이름" data-f="label">${cfg.sessions.length > 1 ? '<button class="danger" data-del>회차 삭제</button>' : ""}</div>
-      <div class="sgrid">
-        <label>날짜<input type="date" data-f="date"></label>
-        <span class="slbl">시간 (24시간)<span class="hm"><select aria-label="시" data-h>${opts(24, 1, hh)}</select>시<select aria-label="분" data-m>${mins}</select>분</span></span>
-        <label>자리 수<input type="number" min="1" max="999" data-f="seats"></label>
-        <label>첫 번호<input type="number" min="1" data-f="start"></label>
-      </div>
-      <label class="slbl" for="${id}n">명단 <span style="font-weight:400;color:var(--sub)">— 이름만, 쉼표나 줄바꿈으로 구분. 적은 순서대로 번호가 붙습니다.</span></label>
-      <textarea id="${id}n" data-names spellcheck="false" placeholder="홍길동, 김철수, 이영희"></textarea>
-      <div class="row"><label class="btn" for="${id}f">CSV·엑셀 파일 올리기</label><input type="file" id="${id}f" accept=".csv,.txt,.tsv,.xlsx,.xls" hidden><button data-clear>명단 비우기</button><span class="ssum" data-sum></span></div>`;
-    el.querySelectorAll("[data-f]").forEach(inp => {
-      inp.value = s[inp.dataset.f] ?? "";
-      inp.oninput = () => { s[inp.dataset.f] = inp.type === "number" ? (+inp.value || 0) : inp.value; sum(); changed(); };
+  const N = cards.length, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let pos = 0, vel = still ? 0 : 0.0016, drag = null, lastFront = -1;
+  function layout(){
+    const w = deck.clientWidth, gap = Math.min(190, w * .22);
+    cards.forEach((el, i) => {
+      let x = ((i - pos) % N + N) % N; if(x > N / 2) x -= N;           // -N/2 … N/2, 0 = 앞
+      const ax = Math.abs(x);
+      el.style.transform = `translate(-50%,-50%) translateX(${x * gap}px) translateZ(${-ax * 120}px) rotateY(${-x * 24}deg)`;
+      el.style.opacity = Math.max(0, 1 - Math.max(0, ax - 1.6) * .6);
+      el.style.zIndex = String(100 - Math.round(ax * 10));
     });
-    const hmSet = () => { s.hm = el.querySelector("[data-h]").value + ":" + el.querySelector("[data-m]").value; changed(); };
-    el.querySelector("[data-h]").onchange = hmSet; el.querySelector("[data-m]").onchange = hmSet;
-    const ta = el.querySelector("[data-names]"), seatsIn = el.querySelector('[data-f="seats"]');
-    ta.value = s.names.join("\n");
-    const setNames = list => {
-      s.names = list;
-      if(list.length > s.seats){ s.seats = list.length; seatsIn.value = s.seats; }
-      sum(); changed();
-    };
-    ta.oninput = () => setNames(splitNames(ta.value));
-    ta.onblur = () => { ta.value = s.names.join("\n"); };
-    el.querySelector("[data-clear]").onclick = () => { ta.value = ""; setNames([]); };
-    el.querySelector('input[type=file]').onchange = async e => {
-      const f = e.target.files[0]; e.target.value = ""; if(!f) return;
-      const out = el.querySelector("[data-sum]");
-      try { const list = await namesFromFile(f); if(!list.length) throw 0; ta.value = list.join("\n"); setNames(list); out.textContent = `${f.name}에서 ${list.length}명을 불러왔어요. ` + out.textContent; }
-      catch(err){ out.textContent = "이 파일에서 이름을 찾지 못했어요. 이름이 한 열에 있는 CSV나 엑셀 파일인지 확인해 주세요."; }
-    };
-    if(el.querySelector("[data-del]")) el.querySelector("[data-del]").onclick = () => { if(cfg.sessions.length > 1){ cfg.sessions.splice(i, 1); renderSessions(); changed(); } };
-    function sum(){
-      const n = s.names.length, end = s.start + s.seats - 1, walk = s.seats - n;
-      const clash = cfg.sessions.some((o, j) => j !== i && o.start <= end && s.start <= o.start + o.seats - 1);
-      el.querySelector("[data-sum]").innerHTML = `명단 <b>${n}명</b> · 번호 ${s.start}–${end} · 현장 관객 ${Math.max(0, walk)}자리` + (clash ? ' · <b style="color:var(--warn)">다른 회차와 번호가 겹쳐요</b>' : "");
-    }
-    sum();
-    box.appendChild(el);
-  });
-}
-$("addSess").onclick = () => {
-  const n = cfg.sessions.length + 1, last = cfg.sessions[cfg.sessions.length - 1] || {};
-  cfg.sessions.push({ label: n + "회차", date: last.date || "", hm: last.hm || "19:30", seats: last.seats || 30, start: n * 100 + 1, names: [] });
-  renderSessions(); changed();
-};
-
-// ---- 파일에서 이름 읽기 (CSV · 엑셀)
-function loadXlsx(){
-  if(self.XLSX) return Promise.resolve();
-  return new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "lib/xlsx.full.min.js?v=202612241700"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
-}
-async function namesFromFile(f){
-  let rows;
-  if(/\.(xlsx|xls)$/i.test(f.name)){
-    await loadXlsx();
-    const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
-    rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: "" });
-  } else {
-    const buf = await f.arrayBuffer();
-    let text; try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch(e) { text = new TextDecoder("euc-kr").decode(buf); }
-    text = text.replace(/^\uFEFF/, "");
-    const lines = text.split(/\r?\n/).filter(l => l.trim());
-    const d = ["\t", ",", ";"].map(c => [c, (lines[0] || "").split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
-    rows = lines.map(l => l.split(d).map(c => c.replace(/^"|"$/g, "").trim()));
+    const front = ((Math.round(pos) % N) + N) % N;
+    if(front !== lastFront){ lastFront = front; const d = T[front]; cap.textContent = `${d.t} — No.${d.no} ${d.n} 님`; }
   }
-  return pickNames(rows);
-}
-function pickNames(rows){
-  rows = rows.map(r => r.map(c => String(c ?? "").trim())).filter(r => r.some(Boolean));
-  if(!rows.length) return [];
-  let col = -1, from = 0;
-  for(let i = 0; i < Math.min(3, rows.length) && col < 0; i++){
-    const j = rows[i].findIndex(c => /^(이름|성명|성함|관객명|예약자|예약자명|name|full ?name)$/i.test(c.replace(/\s/g, "")));
-    if(j >= 0){ col = j; from = i + 1; }
-  }
-  const looksName = c => c && c.length <= 30 && !/^[\d\s\-+().:\/]+$/.test(c) && !/@/.test(c);
-  if(col < 0){
-    const w = Math.max(...rows.map(r => r.length));
-    let best = 0, score = -1;
-    for(let j = 0; j < w; j++){ const n = rows.filter(r => looksName(r[j])).length; if(n > score){ score = n; best = j; } }
-    col = best;
-  }
-  return rows.slice(from).map(r => r[col]).filter(looksName);
-}
-
-function renderThemes(){
-  const box = $("themes"); box.innerHTML = "";
-  cfg.colors.themes.forEach((t, i) => {
-    const r = document.createElement("div"); r.className = "theme";
-    r.innerHTML = [0,1,2].map(j => `<input type="color" data-k="colors.themes.${i}.${j}" value="${t[j]}" aria-label="${i+1}번 색 ${["바탕","글씨","이름"][j]}">`).join("") + `<div class="sw"></div>`;
-    box.appendChild(r);
-  });
-  paintThemes();
-}
-function paintThemes(){
-  document.querySelectorAll("#themes .theme").forEach((r, i) => {
-    const t = cfg.colors.themes[i], sw = r.querySelector(".sw");
-    sw.style.background = t[0]; sw.style.color = t[1];
-    sw.innerHTML = '환영합니다, <span></span> 님'; const s = sw.querySelector("span"); s.textContent = (cfg.sessions[0] && cfg.sessions[0].names[0]) || "홍길동"; s.style.color = t[2];
-  });
-}
-document.querySelectorAll("#ratio button").forEach(b => b.onclick = () => {
-  cfg.wide.width = +b.dataset.w; cfg.wide.height = +b.dataset.h;
-  cfg.wide.fontSize = +b.dataset.fs;
-  bindAll(); changed();
-});
-
-// ---- 링크 만들기
-const pick = (o, ks) => Object.fromEntries(ks.filter(k => k in o).map(k => [k, EW.clone(o[k])]));
-const linkSessions = () => cfg.sessions.map(s => ({ label: s.label, time: when(s), start: s.start, seats: s.seats }));
-function rosterMap(){ const r = {}; cfg.sessions.forEach(s => s.names.forEach((n, i) => { if(i < s.seats) r[String(s.start + i)] = n; })); return r; }
-const here = f => new URL(f, location.href).href.split("#")[0].split("?")[0];
-function fixRatio(c){
-  const r = c.wide.width / c.wide.height;
-  if(Math.abs(r - 16/9) > .01 && Math.abs(r - 4/3) > .01){ c.wide.width = 1920; c.wide.height = 1080; c.wide.fontSize = 110; }
-}
-async function build(){
-  fixRatio(cfg); markRatio();
-  EW.use(cfg);
-  const screenCfg = EW.diff(EW.DEFAULTS, pick(cfg, ["id","channelSecret","mode","title","subtitle","venue","wide","idle","timing","colors"])) || {};
-  const code = "#~" + await EW.encode(screenCfg);
-  links.wide = here("welcome.html") + code;
-  const deskPart = pick(cfg, ["id","channelSecret","mode","resetCode","ticketUrl","title","venue","ticket"]);
-  deskPart.sessions = linkSessions();
-  deskPart.colors = { brand: cfg.colors.brand }; deskPart.timing = { entryDelay: cfg.timing.entryDelay };
-  deskPart.roster = rosterMap();
-  links.desk = here("desk.html") + "#~" + await EW.encode(EW.diff(EW.DEFAULTS, deskPart) || {});
-  $("openWide").href = links.wide; $("openDesk").href = links.desk;
-  if(DEMO){ $("dWide").href = links.wide; $("dDesk").href = links.desk; }
-  $("rbDesk").href = $("nDesk").href = links.desk; $("rbWide").href = $("nWide").href = links.wide;
-  const total = cfg.sessions.reduce((a, x) => a + x.names.length, 0);
-  $("rbState").textContent = (cfg.title || "제목 없음") + " · 회차 " + cfg.sessions.length + "개 · 명단 " + total + "명";
-  staleCheck(); schedulePush();
-  $("deskQr").innerHTML = EW.qrSvg(links.desk);
-  $("deskLen").textContent = links.desk.length > 1100 ? "QR이 촘촘해요. 잘 안 찍히면 링크를 메신저로 보내세요." : "";
-  $("hostWarn").hidden = location.protocol !== "file:";
-  $("chanInfo").textContent = "행사 코드 " + cfg.id + " · 신호 채널 비밀값 " + cfg.channelSecret.slice(0, 4) + "…";
-  $("resetInfo").textContent = "현재 기록 번호 " + cfg.resetCode;
-}
-// 미리보기: 세 화면이 같은 "preview" 행사로 묶여 같은 브라우저 안에서 신호를 주고받음
-const srcs = {}; let pvEpoch = 0;
-function setSrc(id, url, force){ if(force || srcs[id] !== url){ srcs[id] = url; $(id).src = url.replace("?preview", "?preview&v=" + (++pvN)); } }
-async function previews(force){
-  force = force === true;
-  const s = cfg.sessions[0] || {};
-  if(force) pvEpoch++;
-  const pvBase = { id: "preview", channelSecret: "x", mode: "local", resetCode: "p" + pvEpoch };
-  const deskPart = pick(cfg, ["ticketUrl","title","venue","ticket"]);
-  Object.assign(deskPart, { sessions: linkSessions(), roster: rosterMap() }, pvBase, { colors: { brand: cfg.colors.brand }, timing: { entryDelay: cfg.timing.entryDelay } });
-  setSrc("pvDesk", "desk.html?preview#~" + await EW.encode(EW.diff(EW.DEFAULTS, deskPart) || {}), force);
-  const first = String(s.start || 101);
-  const tPart = EW.diff(EW.DEFAULTS, pick(cfg, ["title","venue","ticket"])) || {};
-  Object.assign(tPart, pvBase, { colors: { brand: cfg.colors.brand }, timing: { entryDelay: cfg.timing.entryDelay },
-    session: { label: s.label || "", time: when(s) } });
-  if(s.names && s.names[0]) tPart.name = s.names[0];
-  setSrc("pvTicket", "ticket.html?preview#" + first + "~" + await EW.encode(tPart), force);
-  const wPart = EW.diff(EW.DEFAULTS, pick(cfg, ["title","subtitle","venue","wide","idle","timing","colors"])) || {};
-  const allNames = cfg.sessions.flatMap(x => x.names || []).slice(0, 30);
-  Object.assign(wPart, pvBase, { sampleNames: allNames.length ? allNames : ["홍길동", "김하늘", "이바다"] });
-  setSrc("pvWide", "welcome.html?preview#~" + await EW.encode(wPart), force);
-  $("wideBox").style.aspectRatio = cfg.wide.width + "/" + cfg.wide.height;
-}
-// 데스크 미리보기에서 관객을 누르면 입장권 미리보기를 그 관객으로
-addEventListener("message", e => {
-  if(e.source !== $("pvDesk").contentWindow || !e.data || e.data.ew !== "ticket") return;
-  const u = new URL(e.data.url); setSrc("pvTicket", "ticket.html?preview" + u.hash, true);
-});
-// 휴대폰 미리보기는 375px 폭으로 그린 뒤 틀에 맞춰 축소
-const ro = new ResizeObserver(es => es.forEach(en => { const f = en.target.querySelector("iframe"); f.style.transform = `scale(${en.contentRect.width / 375})`; }));
-document.querySelectorAll(".phone").forEach(p => ro.observe(p));
-$("pvReload").onclick = () => previews(true);
-// 열어 둔 데스크·프로젝션에 바뀐 설정을 자동으로 보냄 (같은 행사 코드일 때)
-const OPENED = KEY + "-opened";
-let opened = {}, sent = {}; try { opened = JSON.parse(localStorage.getItem(OPENED) || "{}"); } catch(e) {}
-function markOpened(kind){ opened.desk = opened.wide = cfg.id; sent[kind] = links[kind]; try { localStorage.setItem(OPENED, JSON.stringify(opened)); } catch(e) {} staleCheck(); }
-function staleCheck(){ $("rbStale").hidden = !["desk", "wide"].some(k => opened[k] && opened[k] !== cfg.id); }
-let pushT = 0, booted = false, lastPush = 0;
-function schedulePush(){
-  if(!booted){ booted = true; sent.desk = links.desk; sent.wide = links.wide; return; }
-  // 입력을 멈추고 6초 뒤, 그리고 직전 전송에서 최소 15초 지난 뒤에만 보냄 (신호 서비스 한도 보호)
-  clearTimeout(pushT);
-  const wait = Math.max(6000, 15000 - (Date.now() - lastPush));
-  pushT = setTimeout(pushLive, wait);
-}
-// 스태프 휴대폰이 찍는 데스크 QR이 화면에 보이면 '열었다'고 봄
-new IntersectionObserver(es => { if(es.some(e => e.isIntersecting)) markOpened("desk"); }).observe($("deskQr"));
-async function pushLive(){
-  const kinds = ["desk", "wide"].filter(k => opened[k] === cfg.id && sent[k] !== links[k]);
-  if(!kinds.length) return;
-  EW.use(cfg); lastPush = Date.now();
-  let ok = true;
-  for(const k of kinds){ const code = links[k].split("#~")[1]; if(await EW.pushConfig(k, code)) sent[k] = links[k]; else ok = false; }
-  const t = new Date().toTimeString().slice(0, 5);
-  $("rbLive").hidden = false;
-  $("rbLive").style.color = ok ? "" : "var(--warn)";
-  $("rbLive").textContent = ok ? `${t} 열어 둔 ${kinds.map(k => k === "desk" ? "티켓 데스크" : "프로젝션").join("·")}에 바뀐 설정을 보냈어요.`
-    : `${t} 설정을 보내지 못했어요. ${EW.errorText().replace("다시 눌러 주세요.", "잠시 뒤 자동으로 다시 보내거나, 위 버튼으로 다시 열어 주세요.")}`;
-  if(!ok){ clearTimeout(pushT); pushT = setTimeout(pushLive, 30000); }
-}
-[["rbDesk","desk"],["nDesk","desk"],["openDesk","desk"],["dDesk","desk"],["rbWide","wide"],["nWide","wide"],["openWide","wide"],["dWide","wide"]].forEach(([id, k]) => $(id).addEventListener("click", () => markOpened(k)));
-document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener("click", () => markOpened(b.dataset.copy)));
-function changed(){ save(); if(!DEMO) fileDirty(); clearTimeout(timer); timer = setTimeout(async () => { await build(); previews(); }, 600); }
-
-
-document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
-  try { await navigator.clipboard.writeText(links[b.dataset.copy]); b.textContent = "복사됨"; }
-  catch(e) { b.textContent = "복사 실패 — 열기 버튼을 길게 눌러 복사"; }
-  setTimeout(() => b.textContent = "링크 복사", 2000);
-});
-
-$("resetBtn").onclick = () => {
-  cfg.resetCode = String((parseInt(cfg.resetCode, 10) || 0) + 1);
-  changed(); $("resetInfo").textContent = "초기화했어요. 세 링크를 다시 열어 주세요.";
-};
-
-// ---- 설정 파일: 내 컴퓨터의 파일 하나에 저장
-// 크롬·엣지: 처음 정한 파일에 바꿀 때마다 자동 덮어쓰기. 그 밖의 브라우저: '파일로 저장'을 눌러 내려받기.
-const FS = "showSaveFilePicker" in window;
-let fileHandle = null, dirty = false, lastSaved = 0, saveErr = false, writeT = 0;
-const JTYPE = [{ description: "입장 설정 파일", accept: { "application/json": [".json"] } }];
-const suggested = () => (cfg.title && cfg.title !== "행사 이름" ? cfg.title : "새행사").replace(/[\\/:*?"<>|\s]+/g, "_") + "_입장설정.json";
-function idb(mode, fn){
-  return new Promise((ok, no) => {
-    const r = indexedDB.open("ew-files", 1);
-    r.onupgradeneeded = () => r.result.createObjectStore("h");
-    r.onsuccess = () => { try { const tx = r.result.transaction("h", mode), q = fn(tx.objectStore("h")); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => no(tx.error); } catch(e){ no(e); } };
-    r.onerror = () => no(r.error);
-  });
-}
-const rememberHandle = h => idb("readwrite", st => st.put(h, "last")).catch(() => {});
-const recentHandle = () => idb("readonly", st => st.get("last")).catch(() => null);
-async function writeFile(){
-  if(!fileHandle) return false;
-  try { const w = await fileHandle.createWritable(); await w.write(JSON.stringify(cfg, null, 2)); await w.close(); dirty = false; saveErr = false; lastSaved = Date.now(); }
-  catch(e){ saveErr = true; }
-  saveState(); return !saveErr;
-}
-function downloadFile(){
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" }));
-  a.download = suggested(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  dirty = false; lastSaved = Date.now(); saveState();
-}
-async function pickSave(){
-  try { fileHandle = await showSaveFilePicker({ suggestedName: suggested(), types: JTYPE }); rememberHandle(fileHandle); return true; }
-  catch(e){ return false; }
-}
-async function saveNow(asNew){
-  if(!FS){ downloadFile(); return; }
-  if((asNew || !fileHandle) && !await pickSave()) return;
-  await writeFile();
-}
-const hm = t => new Date(t).toTimeString().slice(0, 5);
-function saveState(){
-  const el = $("saveSt"); if(!el) return;
-  el.className = "savest"; el.innerHTML = "";
-  const msg = document.createElement("span"); el.appendChild(msg);
-  if(fileHandle && !saveErr){ el.classList.add("ok"); msg.textContent = `${fileHandle.name}에 자동 저장 중` + (lastSaved ? ` · 마지막 저장 ${hm(lastSaved)}` : ""); return; }
-  if(saveErr) msg.textContent = "파일에 저장하지 못했어요. ";
-  else if(dirty) msg.textContent = "파일에 저장 안 된 변경이 있어요. ";
-  else if(lastSaved) { el.classList.add("ok"); msg.textContent = `파일로 저장함 ${hm(lastSaved)}`; return; }
-  else msg.textContent = "아직 파일로 저장하지 않았어요. ";
-  el.classList.add("warn");
-  const b = document.createElement("button"); b.className = "pri"; b.textContent = "파일로 저장"; b.onclick = () => saveNow(); el.appendChild(b);
-}
-function fileDirty(){ dirty = true; if(fileHandle){ clearTimeout(writeT); writeT = setTimeout(writeFile, 800); } saveState(); }
-addEventListener("beforeunload", e => { if(!DEMO && dirty && !fileHandle){ e.preventDefault(); e.returnValue = ""; } });
-
-const PREV = KEY + "-prev";
-const meaningful = c => c && ((c.title && c.title !== "행사 이름") || (c.sessions || []).some(x => (x.names || []).length));
-function backupLocal(){ try { const cur = JSON.parse(localStorage.getItem(KEY) || "null"); if(meaningful(cur)) localStorage.setItem(PREV, JSON.stringify(cur)); } catch(e) {} }
-function readCfg(text){ const c = upgrade(EW.merge(EW.DEFAULTS, JSON.parse(text))); if(!c.channelSecret) c.channelSecret = EW.rand(16); return c; }
-function enter(msg){
-  $("gate").hidden = true; save(); bindAll(); build().then(() => previews(true));
-  dirty = !fileHandle && !lastSaved; saveState();
-  if(msg) $("fileMsg").textContent = msg;
-}
-async function openFile(){
-  if(FS){
-    try {
-      const [h] = await showOpenFilePicker({ types: JTYPE });
-      cfg = readCfg(await (await h.getFile()).text());
-      fileHandle = h; rememberHandle(h); lastSaved = Date.now();
-      enter(h.name + " 을 열었어요. 이제 이 파일에 자동 저장됩니다.");
-    } catch(e){ if(e && e.name !== "AbortError") $("gNote").textContent = "이 파일은 읽을 수 없어요. 이 페이지에서 저장한 .json 파일인지 확인해 주세요."; }
-  } else $("importIn").click();
-}
-$("importIn").onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ""; if(!f) return;
-  try { cfg = readCfg(await f.text()); fileHandle = null; lastSaved = Date.now(); enter(f.name + " 을 열었어요. 바꾼 뒤에는 '파일로 저장'을 눌러 주세요."); dirty = false; saveState(); }
-  catch(err){ $("gNote").textContent = $("fileMsg").textContent = "이 파일은 읽을 수 없어요. 이 페이지에서 저장한 .json 파일인지 확인해 주세요."; }
-};
-async function newEvent(){
-  const prev = cfg; backupLocal(); cfg = fresh();
-  if(FS){ fileHandle = null; if(!await pickSave()){ cfg = prev; return; } lastSaved = 0; await writeFile(); }
-  else { fileHandle = null; lastSaved = 0; }
-  enter(FS ? fileHandle.name + " 을 만들었어요. 바꿀 때마다 이 파일에 자동 저장됩니다." : "새 행사를 만들었어요. 바꾼 뒤에는 '파일로 저장'을 눌러 파일을 내려받으세요.");
-}
-async function showGate(){
-  $("gate").hidden = false;
-  $("gNote").textContent = FS ? "크롬·엣지에서는 정한 파일에 자동으로 저장됩니다." : "이 브라우저는 파일 자동 저장을 지원하지 않아요. 작업 중 '파일로 저장'을 눌러 주세요(크롬·엣지에서는 자동 저장).";
-  const h = FS ? await recentHandle() : null;
-  $("gRecent").hidden = !h; if(h) $("gRecent").querySelector("span").textContent = h.name;
-  let local = null; try { local = JSON.parse(localStorage.getItem(KEY) || "null"); if(!meaningful(local)) local = JSON.parse(localStorage.getItem(PREV) || "null"); } catch(e) {}
-  if(!meaningful(local)) local = null;
-  $("gLocal").hidden = !local; if(local) $("gLocal").querySelector("span").textContent = (local.title || "제목 없음") + " — 파일 없이 브라우저에만 남아 있던 작업";
-  $("gRecent").onclick = async () => {
-    try {
-      if((await h.queryPermission({ mode: "readwrite" })) !== "granted" && (await h.requestPermission({ mode: "readwrite" })) !== "granted") return;
-      cfg = readCfg(await (await h.getFile()).text()); fileHandle = h; lastSaved = Date.now();
-      enter(h.name + " 을 이어서 엽니다. 이 파일에 자동 저장됩니다.");
-    } catch(e){ $("gNote").textContent = "그 파일을 열 수 없어요. 옮겨졌거나 지워졌다면 '저장한 설정 파일 열기'로 찾아 주세요."; }
-  };
-  $("gLocal").onclick = () => { cfg = upgrade(EW.merge(EW.DEFAULTS, local)); fileHandle = null; lastSaved = 0; enter("브라우저에 남아 있던 작업을 열었어요. '파일로 저장'으로 파일을 만들어 두세요."); };
-}
-$("gNew").onclick = newEvent;
-// 닫기: 파일 없이 새 행사로 시작 (나중에 '파일로 저장')
-function closeGate(){ if($("gate").hidden) return; backupLocal(); cfg = fresh(); fileHandle = null; lastSaved = 0; enter("저장 파일 없이 새 행사를 시작했어요. 맨 위 '파일로 저장'으로 언제든 저장할 수 있어요."); }
-$("gX").onclick = closeGate;
-addEventListener("keydown", e => { if(e.key === "Escape") closeGate(); });
-$("gOpen").onclick = openFile;
-$("saveBtn").onclick = () => saveNow();
-$("saveAsBtn").onclick = () => saveNow(true);
-$("openBtn").onclick = openFile;
-$("newBtn").onclick = showGate;
-if(!FS) $("saveAsBtn").hidden = true;
-
-if(DEMO){
-  $("demoBar").hidden = false; document.title = "시연 · " + document.title;
-  // 섹션 이동이 주소의 #demo를 지우지 않게
-  document.querySelectorAll(".nav a[href^='#s-']").forEach(a => a.onclick = e => { e.preventDefault(); document.querySelector(a.getAttribute("href")).scrollIntoView({ behavior: "smooth" }); });
-  $("dReset").onclick = () => { cfg = sample(); bindAll(); save(); build().then(() => previews(true)); };
-}
-$("runBar").hidden = DEMO;
-if(!DEMO) $("pvLead").innerHTML = "<b>내 행사 데이터로 미리 눌러 보기</b> — 데스크에서 관객 누르기 → 입장권에서 입장하기 → 프로젝션에 이름. 왼쪽에서 바꾸면 바로 반영됩니다.";
-$("mSetup").onclick = e => { e.preventDefault(); location.href = location.pathname; };
-$("rbMore").onclick = e => { e.preventDefault(); $("s-run").scrollIntoView({ behavior: "smooth" }); };
-cfg = load(); EW.use(cfg); bindAll();
-build().then(previews);
-if(!DEMO) showGate();
+  function tick(){ if(!drag) pos += vel; layout(); requestAnimationFrame(tick); }
+  deck.addEventListener("pointerdown", e => { drag = { x: e.clientX, p: pos }; deck.classList.add("drag"); deck.setPointerCapture(e.pointerId); });
+  deck.addEventListener("pointermove", e => { if(drag) pos = drag.p - (e.clientX - drag.x) / Math.min(190, deck.clientWidth * .22); });
+  const end = () => { if(!drag) return; drag = null; deck.classList.remove("drag"); };
+  deck.addEventListener("pointerup", end); deck.addEventListener("pointercancel", end);
+  addEventListener("resize", layout);
+  layout(); requestAnimationFrame(tick);
 }
 </script>
 </body>
