@@ -28,8 +28,10 @@
     timing: { entryDelay: 5, wideHold: 16.5 },
     colors: {
       brand: "#2c00ff",
-      themes: [["#bef83c", "#0f1417", "#0f1417"], ["#ffffff", "#6045f4", "#0f1417"], ["#6045f4", "#ffffff", "#bef83c"], ["#0f1417", "#ebebed", "#bef83c"]],
-      idleBg: "#0f1417", idleText: "#ebebed"
+      // 모바일 입장권 그라데이션(라벤더·하늘·분홍·노랑·파랑)에서 뽑은 색: 바탕 · 글씨 · 이름
+      themes: [["#f6d9ff", "#111214", "#d6237f"], ["#d9f4ff", "#111214", "#2a1bb8"], ["#fff27a", "#111214", "#4a60d5"],
+               ["#ff5fa8", "#111214", "#ffffff"], ["#4a60d5", "#ffffff", "#fff27a"], ["#111214", "#f6d9ff", "#5fdcff"]],
+      idleBg: "#111214", idleText: "#f6d9ff"
     },
     resetCode: "1",
     roster: {}                 // 데스크 링크에만 담김: { "101": "홍길동" }
