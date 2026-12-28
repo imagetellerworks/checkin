@@ -48,4 +48,4 @@
 자세한 내용은 `운영안내서.docx`를 보세요.
 
 ---
-제작: Imageteller · 《PART-TIME ANGELS》 쇼케이스(2026)에서 쓴 입장 동선을 다른 행사에도 쓸 수 있게 일반화했습니다.
+제작·배포: 안지인 (jiin.imageteller@gmail.com) · 《PART-TIME ANGELS》 쇼케이스(2026)에서 쓴 입장 동선을 다른 행사에도 쓸 수 있게 일반화했습니다. 인스타그램 [@parttimeangels](https://instagram.com/parttimeangels)
