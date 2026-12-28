@@ -19,7 +19,9 @@
       done: "입장 완료",
       after: "안으로 들어오세요. 기다리고 있었어요.",
       foot: "이 화면이 입장권입니다 · 행사 중 다시 열 수 있어요",
-      askName: "입장권을 만들기 위해\n이름을 알려주세요."
+      askName: "입장권을 만들기 위해\n이름을 알려주세요.",
+      mode: "button",           // button = 관객이 입장하기를 누름, qr = 관객이 QR을 보여 주고 스태프가 데스크에서 출력
+      qrGo: "입구에서 스태프에게\n이 화면을 보여 주세요."
     },
     wide: { width: 1920, height: 1080, text: "환영합니다, {name} 님,\n오늘 함께해 주셔서 고맙습니다!", fontSize: 110 },
     idle: { page: "", titleSeconds: 15, replay: true, replaySeconds: 8, verses: ["오늘 이 자리에\n와 주셔서 고맙습니다."] },

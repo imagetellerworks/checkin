@@ -173,13 +173,20 @@ button.danger{color:var(--warn);border-color:currentColor}
 <section class="card" id="s-ticket">
   <h2>모바일 입장권</h2>
   <p class="d">관객이 데스크 QR을 찍으면 휴대폰에 열리는 화면입니다. {title} {no} {venue} 를 쓰면 행사 이름·번호·장소로 바뀝니다.</p>
-  <div class="row" style="margin-bottom:14px"><input type="color" id="f-brand" data-k="colors.brand" aria-label="입장권 색"><span class="lbl">입장권 색 (머리띠·버튼)</span></div>
+  <div class="f"><label for="t-mode">입장 방식</label>
+    <select id="t-mode" data-k="ticket.mode">
+      <option value="button">입장 버튼 — 관객이 문 앞에서 '입장하기'를 누르면 이름이 뜸</option>
+      <option value="qr">QR 보여주기 — 관객이 QR을 보여 주면 스태프가 데스크에서 '프로젝션 출력'</option>
+    </select>
+    <small>입장권 아래쪽(떼어지는 부분)에 입장하기 버튼이 들어갈지, QR 코드가 들어갈지 정합니다.</small></div>
+  <div class="row" style="margin-bottom:14px"><input type="color" id="f-brand" data-k="colors.brand" aria-label="입장권 색"><span class="lbl">입장권 색 (티켓 그라데이션에 섞이는 색)</span></div>
   <div class="two">
     <div class="f"><label for="t-hello">인사 (아래에 "○○○ 님")</label><input id="t-hello" data-k="ticket.hello"></div>
     <div class="f"><label for="t-button">입장 버튼</label><input id="t-button" data-k="ticket.button"></div>
   </div>
   <div class="f"><label for="t-lead">번호 아래 문장</label><textarea id="t-lead" data-k="ticket.lead"></textarea></div>
   <div class="f"><label for="t-go">버튼 위 안내</label><textarea id="t-go" data-k="ticket.go"></textarea></div>
+  <div class="f"><label for="t-qrgo">QR 위 안내 (QR 보여주기 방식일 때)</label><textarea id="t-qrgo" data-k="ticket.qrGo"></textarea></div>
   <div class="two">
     <div class="f"><label for="t-done">누른 뒤 버튼 글자</label><input id="t-done" data-k="ticket.done"></div>
     <div class="f"><label for="t-after">누른 뒤 아래 문장</label><input id="t-after" data-k="ticket.after"></div>
@@ -304,8 +311,8 @@ ol.check li{margin-bottom:4px}
 </aside>
 </main>
 
-<script src="lib/qrcode.js?v=202612241700"></script>
-<script src="common.js?v=202612241700"></script>
+<script src="lib/qrcode.js?v=202612282231"></script>
+<script src="common.js?v=202612282231"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
